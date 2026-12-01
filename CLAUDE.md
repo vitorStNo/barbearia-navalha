@@ -33,7 +33,7 @@ Fase 1: base
 1. [x] Criar o projeto Django e o repositório no GitHub
 2. [x] README
 3. [x] Models Barbeiro, Servico e Agendamento
-4. [ ] Cadastrar barbeiros (João, Marcos) e serviços (Corte degradê R$40/30min, Barba completa R$30/20min, Corte + barba R$60/50min, Sobrancelha R$15/10min) pelo admin
+4. [x] Cadastrar barbeiros (Flavio, Marcos) e serviços (Corte degradê R$40/30min, Barba completa R$30/20min, Corte + barba R$60/50min, Sobrancelha R$15/10min) pelo admin
 
 Fase 2: o cliente agenda
 5. [ ] Página inicial com serviços e preços
