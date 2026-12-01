@@ -36,7 +36,7 @@ Fase 1: base
 4. [x] Cadastrar barbeiros (Flavio, Marcos) e serviços (Corte degradê R$40/30min, Barba completa R$30/20min, Corte + barba R$60/50min, Sobrancelha R$15/10min) pelo admin
 
 Fase 2: o cliente agenda
-5. [ ] Página inicial com serviços e preços
+5. [x] Página inicial com serviços e preços
 6. [ ] Tela de agendamento com horários livres (a parte mais difícil)
 7. [ ] Página de confirmação
 8. [ ] Botão de WhatsApp e endereço

@@ -1,3 +1,8 @@
 from django.shortcuts import render
 
-# Create your views here.
+from .models import Servico
+
+
+def inicio(request):
+    servicos = Servico.objects.order_by('preco')
+    return render(request, 'agenda/inicio.html', {'servicos': servicos})
