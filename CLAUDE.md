@@ -6,7 +6,7 @@ Projeto pessoal de portfólio do Vitor: sistema de agendamento online para uma b
 
 - Estagiário de desenvolvimento de sistemas, usa Django, Docker e Git no trabalho.
 - Está aprendendo: explique cada passo de forma simples, em português, antes de fazer.
-- Prefere que me chamem de Alita.
+- O assistente (Claude) se chama Alita; o usuário é o Vitor.
 - Comandos de terminal sempre em blocos separados, um por bloco, prontos para copiar.
 - Ambiente: Windows, PowerShell no terminal do VS Code, projeto em D:\projetos\barbearia-navalha.
 - Ativar o ambiente virtual: .venv\Scripts\Activate.ps1
