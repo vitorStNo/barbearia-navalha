@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 class Barbeiro(models.Model):
     nome = models.CharField(max_length=100)
@@ -27,4 +29,20 @@ class Agendamento(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.cliente_nome} - {self.data_hora:%d/%m %H:%M}"
+        return f"{self.cliente_nome} - {timezone.localtime(self.data_hora):%d/%m %H:%M}"
+
+
+class Bloqueio(models.Model):
+    barbeiro = models.ForeignKey(Barbeiro, on_delete=models.CASCADE)
+    inicio = models.DateTimeField()
+    fim = models.DateTimeField()
+    motivo = models.CharField(max_length=100, blank=True)
+
+    def clean(self):
+        if self.inicio and self.fim and self.fim <= self.inicio:
+            raise ValidationError('O fim precisa ser depois do início.')
+
+    def __str__(self):
+        inicio = timezone.localtime(self.inicio)
+        fim = timezone.localtime(self.fim)
+        return f"{self.barbeiro} - {inicio:%d/%m %H:%M} até {fim:%H:%M}"
