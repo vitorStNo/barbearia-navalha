@@ -10,6 +10,7 @@
                     <strong>{{ servico.nome }}</strong>:
                     R$ {{ servico.preco|floatformat:2 }}
                     ({{ servico.duracao_minutos }} min)
+                    <a href="{% url 'agenda:agendar' %}?servico={{ servico.pk }}">Agendar</a>
                 </li>
             {% endfor %}
         </ul>

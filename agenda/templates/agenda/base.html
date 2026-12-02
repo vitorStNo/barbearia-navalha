@@ -11,11 +11,30 @@
     </header>
 
     <main>
+        {# Avisos de uma vez só (ex.: "Agendamento cancelado.") #}
+        {% if messages %}
+            <ul>
+                {% for mensagem in messages %}
+                    <li>{{ mensagem }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         {% block conteudo %}{% endblock %}
     </main>
 
     <footer>
-        <p>Barbearia Navalha</p>
+        <p><strong>Barbearia Navalha</strong></p>
+        <p>
+            <a href="{{ barbearia.mapa_link }}" target="_blank" rel="noopener">{{ barbearia.endereco }}</a>
+        </p>
+        <p>{{ barbearia.horario }}</p>
+        <p>
+            <a href="{{ barbearia.whatsapp_link }}" target="_blank" rel="noopener">
+                Fale no WhatsApp: {{ barbearia.whatsapp }}
+            </a>
+        </p>
+        <p><small><a href="{% url 'agenda:painel' %}">Área do dono</a></small></p>
     </footer>
 </body>
 </html>

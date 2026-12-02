@@ -1,0 +1,33 @@
+{% extends 'agenda/base.html' %}
+
+{% block titulo %}Agendar horário | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <h2>Agendar horário</h2>
+
+    {# Etapa 1: GET, as escolhas vão para a URL (?servico=1&barbeiro=2&dia=...) #}
+    <form method="get" action="{% url 'agenda:agendar' %}">
+        {{ escolha.as_div }}
+        <button type="submit">Ver horários</button>
+    </form>
+
+    {# Etapa 2: só aparece depois que serviço, barbeiro e dia estão escolhidos #}
+    {% if confirmacao %}
+        <hr>
+        <h3>
+            {{ escolha.cleaned_data.servico }} com {{ escolha.cleaned_data.barbeiro }}
+            em {{ escolha.cleaned_data.dia|date:"d/m" }}
+        </h3>
+
+        {% if confirmacao.horario.field.choices %}
+            {# Sem "action": o POST vai para a mesma URL, com as escolhas da etapa 1 #}
+            <form method="post">
+                {% csrf_token %}
+                {{ confirmacao.as_div }}
+                <button type="submit">Confirmar agendamento</button>
+            </form>
+        {% else %}
+            <p>Nenhum horário livre nesse dia. Tente outro dia ou outro barbeiro.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

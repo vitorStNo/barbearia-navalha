@@ -1,0 +1,75 @@
+{% extends 'agenda/base.html' %}
+
+{% block titulo %}Painel | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <h2>Agenda de {{ dia|date:"l, d/m/Y" }}</h2>
+
+    <p>
+        <a href="?dia={{ dia_anterior|date:'Y-m-d' }}">&larr; dia anterior</a>
+        {% if dia != hoje %}| <a href="{% url 'agenda:painel' %}">hoje</a>{% endif %}
+        | <a href="?dia={{ proximo_dia|date:'Y-m-d' }}">próximo dia &rarr;</a>
+    </p>
+
+    <p>
+        <strong>{{ total_ativos }}</strong> atendimento{{ total_ativos|pluralize }}
+        | Faturamento previsto: <strong>R$ {{ faturamento|floatformat:2 }}</strong>
+    </p>
+
+    {% if agendamentos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Horário</th>
+                    <th>Cliente</th>
+                    <th>WhatsApp</th>
+                    <th>Serviço</th>
+                    <th>Barbeiro</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ag in agendamentos %}
+                    <tr>
+                        <td>{{ ag.data_hora|time:"H:i" }}–{{ ag.fim|time:"H:i" }}</td>
+                        <td>{{ ag.cliente_nome }}</td>
+                        <td>
+                            <a href="{{ ag.whatsapp_link }}" target="_blank" rel="noopener">{{ ag.whatsapp_formatado }}</a>
+                        </td>
+                        <td>{{ ag.servico }}</td>
+                        <td>{{ ag.barbeiro }}</td>
+                        <td>
+                            {% if ag.cancelado %}Cancelado
+                            {% elif ag.concluido %}Concluído
+                            {% else %}Agendado{% endif %}
+                        </td>
+                        <td>
+                            {% if not ag.cancelado and not ag.concluido %}
+                                <form method="post" action="{% url 'agenda:concluir' ag.pk %}" style="display: inline">
+                                    {% csrf_token %}
+                                    <button type="submit">Concluir</button>
+                                </form>
+                                {# confirm() abre a caixinha "OK / Cancelar" do navegador antes de enviar #}
+                                <form method="post" action="{% url 'agenda:cancelar' ag.pk %}" style="display: inline"
+                                      onsubmit="return confirm('Cancelar o agendamento de {{ ag.cliente_nome|escapejs }}?')">
+                                    {% csrf_token %}
+                                    <button type="submit">Cancelar</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nenhum agendamento nesse dia.</p>
+    {% endif %}
+
+    <hr>
+    {# Sair é POST (com csrf_token), não um link: assim outro site não consegue te deslogar. #}
+    <form method="post" action="{% url 'agenda:sair' %}">
+        {% csrf_token %}
+        <button type="submit">Sair</button>
+    </form>
+{% endblock %}

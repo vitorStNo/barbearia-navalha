@@ -1,0 +1,32 @@
+{% extends 'agenda/base.html' %}
+
+{% block titulo %}Agendamento confirmado | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <h2>Agendamento confirmado!</h2>
+
+    <p>Valeu, {{ agendamento.cliente_nome }}! Seu horário está marcado:</p>
+
+    <ul>
+        <li><strong>Serviço:</strong> {{ agendamento.servico }} (R$ {{ agendamento.servico.preco|floatformat:2 }})</li>
+        <li><strong>Barbeiro:</strong> {{ agendamento.barbeiro }}</li>
+        <li>
+            <strong>Quando:</strong>
+            {{ agendamento.data_hora|date:"l, d/m" }},
+            das {{ agendamento.data_hora|time:"H:i" }} às {{ agendamento.fim|time:"H:i" }}
+        </li>
+        <li><strong>Seu WhatsApp:</strong> {{ agendamento.whatsapp_formatado }}</li>
+    </ul>
+
+    <p>Chegue com 5 minutos de antecedência.</p>
+    <p>
+        Precisa cancelar ou remarcar?
+        <a href="{{ link_remarcar }}" target="_blank" rel="noopener">Fale com a gente pelo WhatsApp</a>
+    </p>
+
+    <p>
+        <a href="{% url 'agenda:agendar' %}">Fazer outro agendamento</a>
+        |
+        <a href="{% url 'agenda:inicio' %}">Voltar para o início</a>
+    </p>
+{% endblock %}

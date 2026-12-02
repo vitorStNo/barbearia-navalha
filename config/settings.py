@@ -62,6 +62,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'agenda.barbearia.contexto',
             ],
         },
     },
@@ -98,6 +99,21 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+
+# Login do dono (painel)
+
+LOGIN_URL = 'agenda:entrar'             # quem não está logado vai para cá
+LOGIN_REDIRECT_URL = 'agenda:painel'    # depois de entrar
+LOGOUT_REDIRECT_URL = 'agenda:inicio'   # depois de sair
+
+
+# Dados da barbearia (usados no rodapé e nos botões de WhatsApp)
+# WhatsApp: só números, com DDD e sem o +55 (o link acrescenta).
+
+BARBEARIA_WHATSAPP = '11932830215'
+BARBEARIA_ENDERECO = 'Rua das Navalhas, 123 - Centro, São Paulo - SP'
+BARBEARIA_HORARIO = 'Seg a Sáb, das 9h às 19h'
 
 
 # Internationalization

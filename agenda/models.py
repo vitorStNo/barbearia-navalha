@@ -1,6 +1,10 @@
+from datetime import timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+
+from .barbearia import formatar_telefone, link_whatsapp
 
 class Barbeiro(models.Model):
     nome = models.CharField(max_length=100)
@@ -30,6 +34,21 @@ class Agendamento(models.Model):
 
     def __str__(self):
         return f"{self.cliente_nome} - {timezone.localtime(self.data_hora):%d/%m %H:%M}"
+
+    @property
+    def fim(self):
+        """Horário em que o serviço termina (sem contar a folga)."""
+        return self.data_hora + timedelta(minutes=self.servico.duracao_minutos)
+
+    @property
+    def whatsapp_formatado(self):
+        """11912345678 -> (11) 91234-5678."""
+        return formatar_telefone(self.cliente_whatsapp)
+
+    @property
+    def whatsapp_link(self):
+        """Link para o dono chamar o cliente no WhatsApp."""
+        return link_whatsapp(numero=self.cliente_whatsapp)
 
 
 class Bloqueio(models.Model):

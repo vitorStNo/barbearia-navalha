@@ -13,13 +13,13 @@ Projeto pessoal de portfólio do Vitor: sistema de agendamento online para uma b
 
 ## Rotina de início e fim do dia
 
-Quando o Vitor disser **"boa noite"** (encerrar o dia):
+Quando o Vitor disser **"encerrar o dia"**:
 1. Fazer commit do que estiver pendente e push para o GitHub.
 2. Atualizar a seção "Onde paramos" abaixo (o que foi feito, o que falta, próximo passo) e incluir no commit.
 3. Parar o servidor, se a Alita tiver subido um.
 4. Responder com um resumo curto do dia.
 
-Quando o Vitor disser **"bom dia"** (começar o dia):
+Quando o Vitor disser **"e ai alita"** (começar o dia):
 1. `git pull` e `git status`, para conferir se está tudo em dia.
 2. Aplicar migrations pendentes (`migrate`).
 3. Subir o servidor em segundo plano com `.venv\Scripts\python.exe manage.py runserver` e conferir se responde.
@@ -28,8 +28,14 @@ Quando o Vitor disser **"bom dia"** (começar o dia):
 ## Onde paramos
 
 - Fase 1 concluída. Tarefa 5 (página inicial) concluída.
-- Tarefa 6 em andamento: regras definidas (ver "Regras da barbearia"), model Bloqueio criado e lógica de horários livres pronta e testada em agenda/horarios.py.
-- Próximo passo: a tela de agendamento, onde o cliente escolhe serviço, barbeiro e dia, vê os horários livres e preenche nome e WhatsApp.
+- Tarefa 6 concluída: tela /agendar/ em duas etapas (GET: serviço, barbeiro e dia; POST: horário, nome e WhatsApp), forms em agenda/forms.py, botão "Agendar" na página inicial. O id do agendamento fica na sessão para a confirmação.
+- Tarefa 7 concluída: /agendado/ mostra dia da semana, horário de início e fim (propriedade Agendamento.fim) e WhatsApp formatado (Agendamento.whatsapp_formatado).
+- Tarefa 8 concluída: dados da barbearia em settings.py (BARBEARIA_WHATSAPP, BARBEARIA_ENDERECO, BARBEARIA_HORARIO), context processor em agenda/barbearia.py, rodapé com Maps e WhatsApp, botão "cancelar ou remarcar" com mensagem pronta na confirmação. O WhatsApp é o número real do Vitor (escolha dele).
+- Fase 2 concluída.
+- Tarefa 9 concluída: login com as views prontas do Django em /painel/entrar/ e /painel/sair/ (logout só por POST). /painel/ protegido com @staff_member_required. Link "Área do dono" no rodapé.
+- Tarefa 10 implementada e testada pela Alita, falta o Vitor testar no navegador e marcar [x]: /painel/ mostra a agenda do dia (?dia=AAAA-MM-DD, setas de dia anterior/próximo), resumo com total e faturamento previsto, link de WhatsApp do cliente, botões Concluir/Cancelar (POST em /painel/agendamento/<id>/concluir|cancelar/, cancelar pede confirmação) e avisos com messages.
+- Há um agendamento real de teste do Vitor ("Vitor Hugo", 02/12 às 18:10 com Flavio) para testar Concluir/Cancelar.
+- Próximo passo: Vitor testa a tarefa 10 no navegador; depois Fase 4, começando pela tarefa 11 (testes com pytest).
 
 ## O que o sistema faz (versão 1)
 
@@ -68,12 +74,12 @@ Fase 1: base
 
 Fase 2: o cliente agenda
 5. [x] Página inicial com serviços e preços
-6. [ ] Tela de agendamento com horários livres (a parte mais difícil)
-7. [ ] Página de confirmação
-8. [ ] Botão de WhatsApp e endereço
+6. [x] Tela de agendamento com horários livres (a parte mais difícil)
+7. [x] Página de confirmação
+8. [x] Botão de WhatsApp e endereço
 
 Fase 3: o dono gerencia
-9. [ ] Login do dono
+9. [x] Login do dono
 10. [ ] Agenda do dia, com cancelar e concluir
 
 Fase 4: acabamento
