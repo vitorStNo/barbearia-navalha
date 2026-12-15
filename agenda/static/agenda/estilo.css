@@ -1,0 +1,1644 @@
+/* =========================================================
+   Barbearia Navalha: tema vintage
+   Papel envelhecido, tinta preta e mostarda, como cartaz antigo.
+   Fontes: Oswald (títulos), Playfair Display itálico (detalhes)
+   e Inter (texto), todas do Google Fonts.
+   Ilustrações: gravuras antigas em domínio público / CC BY
+   (créditos no rodapé e em static/agenda/img/CREDITOS.md).
+   ========================================================= */
+
+/* ---------- 1. Variáveis ---------- */
+:root {
+    --papel: #efe6d2;           /* fundo: papel envelhecido */
+    --papel-claro: #f7f1e3;     /* cartões e campos */
+    --papel-escuro: #e2d5b8;
+    --tinta: #1d1a16;           /* "preto" de impressão, levemente quente */
+    --tinta-suave: #5c5347;
+    --mostarda: #f2b544;
+    --mostarda-escura: #d99a22;
+    --vermelho: #9e2b25;        /* vermelho de poste de barbeiro */
+    --verde: #3d6b45;
+    --sombra: 5px 5px 0 var(--tinta);   /* sombra "deslocada", como impressão */
+    --largura: 1040px;
+
+    /* Textura de papel: um ruído feito em SVG, sem baixar imagem nenhuma */
+    --textura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--papel) var(--textura);
+    color: var(--tinta);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, .titulo {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin: 0;
+}
+
+h2 {
+    font-size: clamp(2.2rem, 6vw, 3.5rem);   /* cresce com a tela, entre 2.2 e 3.5rem */
+}
+
+h3 {
+    font-size: 1.5rem;
+}
+
+/* Texto em itálico "de época", para subtítulos e detalhes */
+.italico {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+}
+
+a {
+    color: var(--tinta);
+    text-decoration: underline;
+    text-decoration-color: var(--mostarda-escura);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--vermelho);
+}
+
+.suave {
+    color: var(--tinta-suave);
+}
+
+.container {
+    width: 100%;
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+main {
+    flex: 1;
+}
+
+.conteudo {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+}
+
+/* ---------- 3. Ornamentos ---------- */
+
+/* Título de página: "subtítulo itálico" em cima + título grande */
+.titulo-pagina {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.titulo-pagina .italico {
+    display: block;
+    font-size: 1.15rem;
+    color: var(--tinta-suave);
+    margin-bottom: 0.3rem;
+}
+
+/* Divisor: linha dupla — tesoura — linha dupla */
+.divisor {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem auto 0;
+    max-width: 360px;
+}
+
+.divisor::before,
+.divisor::after {
+    content: '';
+    flex: 1;
+    height: 5px;
+    border-top: 2px solid var(--tinta);
+    border-bottom: 1px solid var(--tinta);
+}
+
+.divisor img {
+    width: 64px;
+    height: auto;
+}
+
+/* ---------- 4. Cabeçalho ---------- */
+.cabecalho {
+    background: var(--tinta);
+    color: var(--papel);
+}
+
+/* Poste de barbeiro: listras diagonais que andam sem parar.
+   O desenho se repete a cada 56.57px na horizontal (40px na diagonal de 45°),
+   então andar exatamente isso e voltar ao início não dá "pulo". */
+.poste {
+    height: 7px;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--vermelho) 0 10px,
+        var(--papel) 10px 20px,
+        var(--mostarda) 20px 30px,
+        var(--papel) 30px 40px
+    );
+    background-size: 56.57px 100%;
+    animation: poste-girar 1.6s linear infinite;
+}
+
+@keyframes poste-girar {
+    to { background-position: 56.57px 0; }
+}
+
+/* Aberto agora / Fechado: bolinha + texto */
+.status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--papel-escuro);
+    white-space: nowrap;
+}
+
+.status-ponto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--vermelho);
+}
+
+.status.aberto .status-ponto {
+    background: #6cc47f;
+    animation: pulsar 2s ease-out infinite;   /* "bate" como um sinal de vida */
+}
+
+@keyframes pulsar {
+    from { box-shadow: 0 0 0 0 rgba(108, 196, 127, 0.7); }
+    to   { box-shadow: 0 0 0 10px rgba(108, 196, 127, 0); }
+}
+
+.cabecalho .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--papel);
+    text-decoration: none;
+}
+
+.logo:hover {
+    color: var(--papel);
+}
+
+/* A navalha vira "máscara": a imagem dá a forma, a cor vem do background */
+.icone-navalha {
+    display: block;
+    width: 62px;
+    height: 26px;
+    background: var(--mostarda);
+    -webkit-mask: url('img/navalha.webp') center / contain no-repeat;
+    mask: url('img/navalha.webp') center / contain no-repeat;
+}
+
+.logo .nome {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+.logo .italico {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--mostarda);
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.menu a:not(.botao) {
+    color: var(--papel);
+    text-decoration: none;
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.menu a:not(.botao):hover {
+    color: var(--mostarda);
+}
+
+/* ---------- 5. Botões ---------- */
+button,
+.botao {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--tinta);
+    border-radius: 2px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--mostarda-escura);
+    transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+button:hover,
+.botao:hover {
+    color: var(--papel);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--mostarda-escura);
+}
+
+button:active,
+.botao:active {                 /* "afunda" ao clicar */
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--mostarda-escura);
+}
+
+.botao-mostarda {
+    background: var(--mostarda);
+    color: var(--tinta);
+    border-color: var(--mostarda);
+    box-shadow: none;
+}
+
+.botao-mostarda:hover {
+    background: var(--papel);
+    border-color: var(--papel);
+    color: var(--tinta);
+    box-shadow: none;
+}
+
+.botao-contorno {
+    background: transparent;
+    color: var(--tinta);
+    box-shadow: none;
+}
+
+.botao-contorno:hover {
+    background: var(--tinta);
+    color: var(--papel);
+    box-shadow: none;
+}
+
+.botao-pequeno {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    box-shadow: none;
+}
+
+.botao-pequeno:hover {
+    box-shadow: none;
+}
+
+.botao-sucesso {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: var(--papel);
+}
+
+.botao-perigo {
+    background: transparent;
+    border-color: var(--vermelho);
+    color: var(--vermelho);
+}
+
+.botao-perigo:hover {
+    background: var(--vermelho);
+    color: var(--papel);
+}
+
+/* ---------- 6. Cartões ---------- */
+.cartao {
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    box-shadow: var(--sombra);
+    padding: 1.75rem;
+}
+
+.cartao + .cartao {
+    margin-top: 2rem;
+}
+
+.cartao h3 {
+    margin-bottom: 1rem;
+}
+
+.cartao-estreito {
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* ---------- 7. Página inicial ---------- */
+
+/* Faixa mostarda, igual cartaz: texto de um lado, gravura do outro */
+.destaque {
+    background: var(--mostarda) var(--textura);
+    border-bottom: 4px solid var(--tinta);
+    overflow: hidden;           /* o selo giratório não pode criar rolagem para o lado */
+}
+
+.destaque .container {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+}
+
+.destaque .italico {
+    font-size: 1.2rem;
+}
+
+.destaque h2 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    margin: 0.4rem 0 1.25rem;
+}
+
+.destaque p {
+    max-width: 440px;
+    margin: 0 0 2rem;
+    font-size: 1.05rem;
+}
+
+.destaque .botao {
+    box-shadow: 4px 4px 0 var(--papel);
+}
+
+.destaque .botao:hover {
+    box-shadow: 6px 6px 0 var(--papel);
+}
+
+/* ---------- Galeria: fotos "impressas" em papel, empilhadas ---------- */
+.galeria-pilha {
+    position: relative;
+    margin: 0.5rem 0.75rem 0 0.5rem;
+}
+
+.galeria-pilha::before {        /* a "outra foto" torta, embaixo da pilha */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--papel-escuro);
+    border: 2px solid var(--tinta);
+    transform: rotate(-4deg);
+}
+
+.galeria-moldura {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    box-shadow: 8px 8px 0 var(--tinta);
+    transform: rotate(1.5deg);
+}
+
+/* Cada foto é um botão (clicável e acessível pelo teclado) */
+.galeria-foto,
+.galeria-foto:hover,
+.galeria-foto:active {
+    position: absolute;
+    inset: 12px;                /* a borda de papel em volta da foto */
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    opacity: 0;
+    cursor: zoom-in;
+    transition: opacity 0.8s;
+}
+
+.galeria-foto.ativa {
+    opacity: 1;
+    z-index: 1;
+}
+
+.galeria-foto:focus-visible {
+    outline: 3px solid var(--tinta);
+    outline-offset: 3px;
+}
+
+.galeria-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;          /* preenche o quadro sem distorcer (corta as sobras) */
+    /* "envelhece" a foto: tom sépia, menos saturada */
+    filter: sepia(0.45) saturate(0.85) contrast(1.05);
+    transition: filter 0.4s;
+}
+
+.galeria-moldura:hover .galeria-foto img {
+    filter: none;               /* passando o mouse, a cor verdadeira aparece */
+}
+
+.galeria-moldura::after {       /* granulado de papel por cima da foto */
+    content: '';
+    position: absolute;
+    inset: 12px;
+    background: var(--textura);
+    pointer-events: none;       /* deixa o clique passar para a foto */
+    z-index: 2;
+}
+
+.galeria-dica {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    z-index: 3;
+    padding: 0.2rem 0.6rem;
+    background: var(--tinta);
+    color: var(--mostarda);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+.galeria-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.galeria-rodape p {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.galeria-pontos {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.galeria-pontos button,
+.galeria-pontos button:hover,
+.galeria-pontos button:active {
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}
+
+.galeria-pontos button[aria-current='true'] {
+    background: var(--tinta);
+}
+
+/* ---------- Modal (o <dialog> da galeria) ---------- */
+.modal {
+    width: min(960px, 94vw);
+    max-height: 94vh;
+    padding: 0;
+    border: 3px solid var(--tinta);
+    background: var(--papel-claro) var(--textura);
+    color: var(--tinta);
+    box-shadow: 10px 10px 0 var(--tinta);
+}
+
+.modal[open] {
+    animation: modal-abrir 0.25s ease-out;
+}
+
+@keyframes modal-abrir {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+.modal::backdrop {              /* o fundo escurecido atrás do modal */
+    background: rgba(29, 26, 22, 0.85);
+}
+
+html:has(.modal[open]) {
+    overflow: hidden;           /* a página de trás não rola com o modal aberto */
+}
+
+.modal-conteudo {
+    position: relative;
+    padding: 1rem;
+}
+
+.modal figure {
+    margin: 0;
+}
+
+.modal-foto {
+    position: relative;
+    background: var(--tinta);
+}
+
+.modal-foto img {
+    display: block;
+    width: 100%;
+    max-height: 74vh;
+    object-fit: contain;        /* aqui a foto aparece inteira, sem cortar */
+}
+
+.modal figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-top: 0.9rem;
+}
+
+.modal figcaption .titulo {
+    font-size: 1.4rem;
+}
+
+.modal .credito {
+    flex-basis: 100%;
+    color: var(--tinta-suave);
+}
+
+.modal-fechar,
+.modal-seta {
+    position: absolute;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    box-shadow: none;
+}
+
+.modal-fechar {
+    top: 1.5rem;
+    right: 1.5rem;
+    background: var(--papel-claro);
+    color: var(--tinta);
+    font-size: 1.8rem;
+}
+
+.modal-fechar:hover {
+    background: var(--mostarda);
+    color: var(--tinta);
+    box-shadow: none;
+}
+
+.modal-seta {
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--mostarda);
+    border-color: var(--tinta);
+    color: var(--tinta);
+}
+
+.modal-seta:hover,
+.modal-seta:active {
+    background: var(--papel-claro);
+    color: var(--tinta);
+    box-shadow: none;
+    transform: translateY(-50%);
+}
+
+.modal-seta.anterior { left: 0.75rem; }
+.modal-seta.proxima  { right: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .modal[open] { animation: none; }
+    .galeria-foto { transition: none; }
+}
+
+/* "Como funciona": três passos com números romanos */
+.passos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 4rem;
+    text-align: center;
+}
+
+.passos .numero {
+    display: block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 2.5rem;
+    color: var(--mostarda-escura);
+    line-height: 1;
+}
+
+.passos .titulo {
+    font-size: 1.3rem;
+    margin: 0.5rem 0;
+}
+
+.passos p {
+    margin: 0;
+    color: var(--tinta-suave);
+}
+
+.passos p.titulo {              /* mais específico que ".passos p": o título fica preto */
+    color: var(--tinta);
+}
+
+/* "À moda antiga": a gravura do século XIX + texto sobre a casa */
+.moda-antiga {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    margin-bottom: 4.5rem;
+}
+
+.moda-antiga figure {
+    margin: 0;
+}
+
+.moda-antiga figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.moda-antiga figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    color: var(--tinta-suave);
+}
+
+.moda-antiga h2 {
+    margin-top: 0.2rem;
+}
+
+.moda-antiga .italico.suave {
+    font-size: 1.15rem;
+}
+
+.divisor-esquerda {
+    margin: 1rem 0 1.25rem;
+    max-width: 240px;
+}
+
+.divisor-esquerda::before {
+    display: none;              /* só a linha da direita: o título está alinhado à esquerda */
+}
+
+.lista-ornamento {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+}
+
+.lista-ornamento li {
+    padding: 0.3rem 0;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.lista-ornamento li::before {
+    content: '\2726';           /* ✦ */
+    color: var(--mostarda-escura);
+    margin-right: 0.6rem;
+}
+
+/* Tabela de preços estilo quadro de barbearia antiga */
+.tabela-precos {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.25rem 2.25rem 1.5rem;
+    outline: 2px solid var(--tinta);    /* borda dupla: outline + border */
+    outline-offset: -10px;
+    border: 2px solid var(--tinta);
+}
+
+.tabela-precos ul {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+}
+
+.preco-linha {
+    padding: 1rem 0.5rem;
+    border-bottom: 1px dashed var(--tinta-suave);
+    /* Um "fundo" mostarda com largura 0%: no hover ele cresce até 100%,
+       como tinta preenchendo a linha da esquerda para a direita */
+    background: linear-gradient(var(--mostarda), var(--mostarda)) no-repeat left / 0% 100%;
+    transition: background-size 0.35s ease;
+}
+
+.preco-linha:hover {
+    background-size: 100% 100%;
+}
+
+.preco-linha:last-child {
+    border-bottom: 0;
+}
+
+/* nome ........ preço : os pontinhos esticam até o preço */
+.preco-topo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.preco-topo .titulo {
+    font-size: 1.35rem;
+}
+
+.preco-topo .pontinhos {
+    flex: 1;
+    border-bottom: 3px dotted var(--tinta);
+    transform: translateY(-0.3rem);
+}
+
+.preco-topo .preco {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.preco-baixo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.2rem;
+}
+
+.preco-baixo .italico {
+    color: var(--tinta-suave);
+}
+
+.preco-baixo a {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.9rem;
+}
+
+/* ---------- 8. Formulários ----------
+   {{ form.as_div }} gera <div><label><input></div> para cada campo
+   e <fieldset><legend> para os rádios (horários). */
+form > div,
+form > fieldset {
+    margin-bottom: 1.25rem;
+}
+
+label,
+legend {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.9rem;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+legend {
+    padding: 0;
+}
+
+input[type='text'],
+input[type='password'],
+input[type='tel'],
+select {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    background: #fffdf7;
+    border: 2px solid var(--tinta);
+    border-radius: 2px;
+    color: var(--tinta);
+    font: inherit;
+}
+
+input:focus,
+select:focus {
+    outline: 3px solid var(--mostarda);
+    outline-offset: 1px;
+}
+
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.4rem;
+    color: var(--vermelho);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-escolha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.form-escolha > div {
+    margin-bottom: 0;
+}
+
+/* Horários: os rádios viram "bilhetinhos" clicáveis */
+#id_horario {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));   /* 4 por linha no celular */
+    gap: 0.5rem;
+}
+
+#id_horario label {
+    margin: 0;
+    padding: 0.5rem 0;
+    text-align: center;
+    background: #fffdf7;
+    border: 2px solid var(--tinta);
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+#id_horario label:hover {
+    background: var(--papel-escuro);
+}
+
+#id_horario input {
+    position: absolute;         /* esconde a bolinha, mas o teclado ainda funciona */
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* :has() = "o label que TEM um input marcado dentro" */
+#id_horario label:has(input:checked) {
+    background: var(--mostarda);
+    box-shadow: 3px 3px 0 var(--tinta);
+}
+
+#id_horario label:has(input:focus-visible) {
+    outline: 3px solid var(--mostarda-escura);
+}
+
+/* ---------- 9. Avisos (messages do Django) ---------- */
+.avisos {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+}
+
+.aviso {
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.5rem;
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    border-left-width: 8px;
+    font-weight: 500;
+}
+
+.aviso.success { border-left-color: var(--verde); }
+.aviso.warning { border-left-color: var(--mostarda-escura); }
+.aviso.error   { border-left-color: var(--vermelho); }
+
+/* ---------- 10. Confirmação: um "comprovante" antigo ---------- */
+.comprovante {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+    border-style: dashed;      /* borda tracejada, como canhoto de papel */
+}
+
+.comprovante .icone {
+    display: block;             /* imagem é "inline" por padrão: ficaria ao lado do texto */
+    width: 160px;
+    height: auto;
+    margin: 0 auto 0.75rem;
+}
+
+.comprovante > .italico {
+    display: block;
+    font-size: 1.15rem;
+}
+
+.detalhes {
+    margin: 1.5rem 0;
+    text-align: left;
+}
+
+.detalhes div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+}
+
+.detalhes dt {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.detalhes div::after {          /* os pontinhos ficam entre o termo e o valor */
+    content: '';
+    order: 1;
+    flex: 1;
+    border-bottom: 2px dotted var(--tinta-suave);
+    transform: translateY(-0.3rem);
+}
+
+.detalhes dd {
+    order: 2;
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+/* ---------- 11. Login ---------- */
+.login .icone {
+    display: block;
+    width: 180px;
+    height: auto;
+    margin: 0 auto 1rem;
+}
+
+.login h2 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.login button {
+    width: 100%;
+}
+
+/* ---------- 12. Painel do dono ---------- */
+.painel-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.painel-topo .italico {
+    display: block;
+    font-size: 1.1rem;
+    color: var(--tinta-suave);
+}
+
+.painel-topo h2 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.navegacao-dias {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.resumo .cartao {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+}
+
+.resumo .cartao:first-child {
+    background: var(--mostarda);
+}
+
+.resumo .numero {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 2.4rem;
+    line-height: 1.1;
+}
+
+.tabela-rolagem {               /* no celular, a tabela rola para o lado */
+    overflow-x: auto;
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    box-shadow: var(--sombra);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    border-bottom: 1px dashed var(--tinta-suave);
+}
+
+th {
+    background: var(--tinta);
+    color: var(--mostarda);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: var(--papel);
+}
+
+tr.encerrado td {
+    color: var(--tinta-suave);
+}
+
+.horario {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+}
+
+/* Situação como carimbo: borda, letras de forma e levemente torto */
+.selo {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border: 2px solid currentColor;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+}
+
+.selo-agendado  { color: var(--tinta); background: var(--mostarda); border-color: var(--tinta); }
+.selo-concluido { color: var(--verde); }
+.selo-cancelado { color: var(--vermelho); }
+
+.botoes-linha {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.botoes-linha form {
+    margin: 0;
+}
+
+.vazio {
+    text-align: center;
+    color: var(--tinta-suave);
+}
+
+.vazio .icone {
+    width: 120px;
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+}
+
+.sair {
+    margin-top: 2.5rem;
+    text-align: right;
+}
+
+/* ---------- 13. Rodapé ---------- */
+.rodape {
+    background: var(--tinta);
+    color: var(--papel-escuro);
+    border-top: 4px solid var(--mostarda);
+    font-size: 0.92rem;
+}
+
+.rodape .container {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 2rem;
+    padding-top: 2.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.rodape a {
+    color: var(--papel);
+    text-decoration-color: var(--mostarda);
+}
+
+.rodape a:hover {
+    color: var(--mostarda);
+}
+
+.rodape p {
+    margin: 0 0 0.4rem;
+}
+
+.rodape .titulo {
+    color: var(--mostarda);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.7rem;
+}
+
+.rodape .icone-navalha {
+    width: 120px;
+    height: 50px;
+    margin-bottom: 0.75rem;
+}
+
+.rodape .marca .italico {
+    font-size: 1.05rem;
+    color: var(--papel);
+}
+
+.rodape .creditos {
+    grid-column: 1 / -1;        /* ocupa a linha toda */
+    padding-top: 1.25rem;
+    border-top: 1px solid #3a342c;
+    font-size: 0.78rem;
+    color: #9b917f;
+}
+
+.rodape .creditos a {
+    color: #b9ae99;
+}
+
+/* ---------- 14. Celular ---------- */
+@media (max-width: 760px) {
+    .destaque .container {
+        grid-template-columns: 1fr;
+        padding-top: 2.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .destaque .galeria {
+        order: -1;              /* no celular a galeria vem primeiro, como no cartaz */
+    }
+
+    .moda-antiga {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .modal-conteudo {
+        padding: 0.6rem;
+    }
+
+    .modal-fechar {
+        top: 1rem;
+        right: 1rem;
+    }
+
+    .rodape .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .menu a:not(.botao) {
+        display: none;          /* em tela média, só status + Agendar */
+    }
+}
+
+@media (max-width: 520px) {
+    .logo .italico,
+    .status-texto {
+        display: none;          /* cabeçalho enxuto no celular: fica só a bolinha */
+    }
+
+    .icone-navalha {
+        width: 48px;
+    }
+
+    .tabela-precos {
+        padding: 1.75rem 1.25rem 1rem;
+    }
+
+    .cartao {
+        padding: 1.25rem;
+    }
+}
+
+/* =========================================================
+   15. Animações e seções novas
+   ========================================================= */
+
+/* ---------- Entrada do destaque (ao carregar a página) ----------
+   Só com a classe .js no <html>: sem JavaScript, nada fica escondido.
+   --atraso (no HTML) faz cada item começar um pouco depois do anterior. */
+.js .entrada {
+    animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms);
+}
+
+@keyframes entrar {
+    from { opacity: 0; transform: translateY(18px); }
+}
+
+/* Título: cada linha sobe de trás de uma "máscara" (overflow: hidden) */
+.destaque h2 .linha {
+    display: block;
+    overflow: hidden;
+    padding: 0.1em 0;           /* espaço para acentos e o Ç não serem cortados */
+    margin: -0.1em 0;
+}
+
+.destaque h2 .linha > span {
+    display: inline-block;
+}
+
+.js .destaque h2 .linha > span {
+    animation: subir 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms);
+}
+
+@keyframes subir {
+    from { transform: translateY(110%); }
+}
+
+/* ---------- Aparecer ao rolar (efeitos.js coloca .visivel) ---------- */
+.js .revelar {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--atraso, 0) * 110ms);
+}
+
+.js .revelar.visivel {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- Faixa rolante ---------- */
+.faixa {
+    overflow: hidden;
+    background: var(--tinta);
+    color: var(--mostarda);
+    padding: 0.85rem 0;
+}
+
+.faixa-trilho {
+    display: flex;
+    width: max-content;         /* largura do texto todo, não da tela */
+    animation: rolar 40s linear infinite;
+}
+
+.faixa span {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.faixa span::after {
+    content: '\2726';           /* ✦ entre as palavras */
+    color: var(--papel);
+    font-size: 0.9rem;
+    padding: 0 1.6rem;
+}
+
+@keyframes rolar {
+    to { transform: translateX(-50%); }   /* metade = exatamente uma cópia do texto */
+}
+
+/* ---------- Selo giratório no canto da galeria ---------- */
+.galeria {
+    position: relative;
+}
+
+.selo-giratorio {
+    position: absolute;
+    top: -42px;
+    left: -40px;
+    z-index: 5;
+    width: 124px;
+    height: 124px;
+    pointer-events: none;
+}
+
+.selo-giratorio svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: girar 24s linear infinite;
+}
+
+.selo-fundo {
+    fill: var(--tinta);
+}
+
+.selo-linha {
+    fill: none;
+    stroke: var(--mostarda);
+    stroke-width: 1.5;
+}
+
+.selo-giratorio text {
+    fill: var(--mostarda);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 15px;            /* o espaço entre as letras é ajustado pelo textLength do SVG */
+    text-transform: uppercase;
+}
+
+.selo-giratorio .icone-navalha {   /* a navalha no meio, parada */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 58px;
+    height: 26px;
+    transform: translate(-50%, -50%) rotate(-25deg);
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- Nossos barbeiros ---------- */
+.barbeiros {
+    margin-bottom: 4.5rem;
+    scroll-margin-top: 1rem;    /* o link do cabeçalho não "cola" o título no topo */
+}
+
+.barbeiros-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.barbeiros-lista .cartao + .cartao {
+    margin-top: 0;              /* na grade, o espaço vem do gap */
+}
+
+.barbeiro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Monograma: inicial em itálico dentro de um selo com aro duplo */
+.monograma {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    margin: 0.5rem 0 1.1rem;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--mostarda);
+    box-shadow: 0 0 0 5px var(--papel-claro), 0 0 0 7px var(--tinta);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 3rem;
+    line-height: 1;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.barbeiro:hover .monograma {
+    transform: rotate(-10deg) scale(1.06);
+}
+
+.barbeiro h3 {
+    font-size: 1.9rem;
+    margin: 0;
+}
+
+.barbeiro > .italico {
+    margin: 0.1rem 0 1rem;
+}
+
+.proximo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    width: 100%;
+    margin: 0 0 1.4rem;
+    padding: 0.9rem 0;
+    border-top: 1px dashed var(--tinta-suave);
+    border-bottom: 1px dashed var(--tinta-suave);
+}
+
+.proximo-rotulo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+}
+
+.proximo-quando {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+}
+
+/* ---------- Dúvidas frequentes (<details>) ---------- */
+.duvidas {
+    max-width: 760px;
+    margin: 4.5rem auto 0;
+    scroll-margin-top: 1rem;
+}
+
+.duvidas details {
+    margin-bottom: 0.9rem;
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    box-shadow: 4px 4px 0 var(--tinta);
+}
+
+.duvidas summary {
+    position: relative;
+    padding: 1rem 3.25rem 1rem 1.25rem;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    list-style: none;           /* tira o triângulo padrão... */
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.duvidas summary::-webkit-details-marker {
+    display: none;              /* ...inclusive no Safari */
+}
+
+.duvidas summary::after {       /* o "+" que vira "×" ao abrir */
+    content: '+';
+    position: absolute;
+    top: 50%;
+    right: 1.25rem;
+    font-size: 1.8rem;
+    line-height: 1;
+    transform: translateY(-50%);
+    transition: transform 0.3s;
+}
+
+.duvidas summary:hover,
+.duvidas details[open] summary {
+    background: var(--mostarda);
+}
+
+.duvidas details[open] summary::after {
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.duvidas details p {
+    margin: 0;
+    padding: 1rem 1.25rem 1.2rem;
+}
+
+/* Abrir e fechar deslizando. Recurso novo dos navegadores:
+   onde não existir, a pergunta só abre sem animação. */
+@supports (interpolate-size: allow-keywords) {
+    .duvidas {
+        interpolate-size: allow-keywords;   /* permite animar até "auto" */
+    }
+
+    .duvidas details::details-content {
+        block-size: 0;
+        overflow: hidden;
+        transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
+    }
+
+    .duvidas details[open]::details-content {
+        block-size: auto;
+    }
+}
+
+/* ---------- Botão flutuante de WhatsApp ---------- */
+.whatsapp-flutuante {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem 0.65rem 0.9rem;
+    background: var(--verde);
+    color: var(--papel);
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--tinta);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.3s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.2s;
+}
+
+.whatsapp-flutuante:hover {
+    background: var(--mostarda);
+    color: var(--tinta);
+}
+
+/* Escondido até rolar a página (só com JavaScript ligado) */
+.js .whatsapp-flutuante:not(.visivel) {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .selo-giratorio {
+        top: -30px;
+        left: -6px;
+        width: 96px;
+        height: 96px;
+    }
+
+    .selo-giratorio .icone-navalha {
+        width: 44px;
+        height: 20px;
+    }
+
+    .whatsapp-flutuante span {
+        display: none;          /* no celular, só o ícone redondo */
+    }
+
+    .whatsapp-flutuante {
+        padding: 0.8rem;
+    }
+}
+
+/* ---------- Quem pede "menos movimento" no sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .js .entrada,
+    .js .destaque h2 .linha > span,
+    .js .revelar {
+        animation: none;
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .faixa-trilho,
+    .selo-giratorio svg,
+    .poste,
+    .status.aberto .status-ponto {
+        animation: none;
+    }
+}

@@ -1,32 +1,48 @@
 {% extends 'agenda/base.html' %}
+{% load static %}
 
 {% block titulo %}Agendamento confirmado | Barbearia Navalha{% endblock %}
 
 {% block conteudo %}
-    <h2>Agendamento confirmado!</h2>
+    {# Um "comprovante" antigo, com borda tracejada e pontinhos #}
+    <section class="cartao comprovante">
+        <img class="icone" src="{% static 'agenda/img/navalha.webp' %}" alt="">
+        <span class="italico suave">Valeu, {{ agendamento.cliente_nome }}!</span>
+        <h2>Horário marcado</h2>
 
-    <p>Valeu, {{ agendamento.cliente_nome }}! Seu horário está marcado:</p>
+        {# <dl> = lista de "termo: descrição"; cada par fica num <div> #}
+        <dl class="detalhes">
+            <div>
+                <dt>Serviço</dt>
+                <dd>{{ agendamento.servico }} (R$ {{ agendamento.servico.preco|floatformat:"-2" }})</dd>
+            </div>
+            <div>
+                <dt>Barbeiro</dt>
+                <dd>{{ agendamento.barbeiro }}</dd>
+            </div>
+            <div>
+                <dt>Dia</dt>
+                <dd>{{ agendamento.data_hora|date:"l, d/m" }}</dd>
+            </div>
+            <div>
+                <dt>Horário</dt>
+                <dd>{{ agendamento.data_hora|time:"H:i" }} às {{ agendamento.fim|time:"H:i" }}</dd>
+            </div>
+            <div>
+                <dt>WhatsApp</dt>
+                <dd>{{ agendamento.whatsapp_formatado }}</dd>
+            </div>
+        </dl>
 
-    <ul>
-        <li><strong>Serviço:</strong> {{ agendamento.servico }} (R$ {{ agendamento.servico.preco|floatformat:2 }})</li>
-        <li><strong>Barbeiro:</strong> {{ agendamento.barbeiro }}</li>
-        <li>
-            <strong>Quando:</strong>
-            {{ agendamento.data_hora|date:"l, d/m" }},
-            das {{ agendamento.data_hora|time:"H:i" }} às {{ agendamento.fim|time:"H:i" }}
-        </li>
-        <li><strong>Seu WhatsApp:</strong> {{ agendamento.whatsapp_formatado }}</li>
-    </ul>
+        <p class="italico">Chegue com 5 minutos de antecedência.</p>
+        <p class="suave">
+            Precisa cancelar ou remarcar?
+            <a href="{{ link_remarcar }}" target="_blank" rel="noopener">Fale com a gente pelo WhatsApp</a>
+        </p>
 
-    <p>Chegue com 5 minutos de antecedência.</p>
-    <p>
-        Precisa cancelar ou remarcar?
-        <a href="{{ link_remarcar }}" target="_blank" rel="noopener">Fale com a gente pelo WhatsApp</a>
-    </p>
-
-    <p>
-        <a href="{% url 'agenda:agendar' %}">Fazer outro agendamento</a>
-        |
-        <a href="{% url 'agenda:inicio' %}">Voltar para o início</a>
-    </p>
+        <div class="acoes">
+            <a class="botao" href="{% url 'agenda:agendar' %}">Fazer outro agendamento</a>
+            <a class="botao botao-contorno" href="{% url 'agenda:inicio' %}">Voltar para o início</a>
+        </div>
+    </section>
 {% endblock %}

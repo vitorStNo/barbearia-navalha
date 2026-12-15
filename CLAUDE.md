@@ -33,9 +33,11 @@ Quando o Vitor disser **"e ai alita"** (começar o dia):
 - Tarefa 8 concluída: dados da barbearia em settings.py (BARBEARIA_WHATSAPP, BARBEARIA_ENDERECO, BARBEARIA_HORARIO), context processor em agenda/barbearia.py, rodapé com Maps e WhatsApp, botão "cancelar ou remarcar" com mensagem pronta na confirmação. O WhatsApp é o número real do Vitor (escolha dele).
 - Fase 2 concluída.
 - Tarefa 9 concluída: login com as views prontas do Django em /painel/entrar/ e /painel/sair/ (logout só por POST). /painel/ protegido com @staff_member_required. Link "Área do dono" no rodapé.
-- Tarefa 10 implementada e testada pela Alita, falta o Vitor testar no navegador e marcar [x]: /painel/ mostra a agenda do dia (?dia=AAAA-MM-DD, setas de dia anterior/próximo), resumo com total e faturamento previsto, link de WhatsApp do cliente, botões Concluir/Cancelar (POST em /painel/agendamento/<id>/concluir|cancelar/, cancelar pede confirmação) e avisos com messages.
-- Há um agendamento real de teste do Vitor ("Vitor Hugo", 02/12 às 18:10 com Flavio) para testar Concluir/Cancelar.
-- Próximo passo: Vitor testa a tarefa 10 no navegador; depois Fase 4, começando pela tarefa 11 (testes com pytest).
+- Tarefa 10 concluída e testada pelo Vitor: /painel/ mostra a agenda do dia (?dia=AAAA-MM-DD, setas de dia anterior/próximo), resumo com total e faturamento previsto, link de WhatsApp do cliente, botões Concluir/Cancelar (POST em /painel/agendamento/<id>/concluir|cancelar/, cancelar pede confirmação) e avisos com messages. Concluído/cancelado esconde os botões (de propósito).
+- Fase 3 concluída.
+- 14/12/2026: adiantada boa parte da tarefa 14 (visual vintage, galeria com modal, animações e novidades na página inicial; detalhes na própria tarefa 14). Imagens só com licença livre, créditos em agenda/static/agenda/img/CREDITOS.md e agenda/galeria.py.
+- Lição do dia: models.py importa barbearia.py, e horarios.py importa models.py. Por isso barbearia.py importa horarios dentro da função contexto() (senão dá importação circular).
+- Próximo passo: tarefa 11 (testes com pytest). Bons candidatos: horarios_livres, status_funcionamento, proximo_horario_livre, o fluxo de agendar e o painel (login obrigatório, concluir/cancelar).
 
 ## O que o sistema faz (versão 1)
 
@@ -80,10 +82,10 @@ Fase 2: o cliente agenda
 
 Fase 3: o dono gerencia
 9. [x] Login do dono
-10. [ ] Agenda do dia, com cancelar e concluir
+10. [x] Agenda do dia, com cancelar e concluir
 
 Fase 4: acabamento
 11. [ ] Testes com pytest
 12. [ ] Docker
 13. [ ] Colocar no ar
-14. [ ] Visual final (tema escuro com dourado, fontes Oswald e Inter) e prints para o portfólio
+14. [ ] Visual final e prints para o portfólio. Visual vintage já aplicado (escolha do Vitor): papel envelhecido, tinta preta e mostarda, gravuras antigas em agenda/static/agenda/img/ (créditos em CREDITOS.md e no rodapé), fontes Oswald, Playfair Display itálico e Inter. CSS em agenda/static/agenda/estilo.css. Página inicial com galeria de fotos (lista e créditos em agenda/galeria.py, JS em agenda/static/agenda/galeria.js, modal com <dialog>) e seção "À moda antiga" com a gravura. Animações (entrada do destaque, aparecer ao rolar em agenda/static/agenda/efeitos.js, faixa rolante, poste de barbeiro, selo giratório), status "Aberto agora" (horarios.status_funcionamento, via context processor), seção "Nossos barbeiros" com próximo horário livre (horarios.proximo_horario_livre), dúvidas frequentes e botão flutuante de WhatsApp. Faltam os prints.

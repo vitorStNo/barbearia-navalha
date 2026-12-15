@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -11,13 +12,49 @@ from django.views.decorators.http import require_POST
 
 from .barbearia import link_whatsapp
 from .forms import ConfirmacaoForm, EscolhaForm
-from .horarios import horarios_livres
-from .models import Agendamento, Servico
+from .galeria import FOTOS
+from .horarios import DIAS_A_FRENTE, horarios_livres, proximo_horario_livre
+from .models import Agendamento, Barbeiro, Servico
+
+
+def _rotulo_dia(dia):
+    """'Hoje', 'Amanhã' ou 'Quinta-feira, 17/12'."""
+    hoje = timezone.localdate()
+    if dia == hoje:
+        return 'Hoje'
+    if dia == hoje + timedelta(days=1):
+        return 'Amanhã'
+    return date_format(dia, 'l, d/m')
 
 
 def inicio(request):
     servicos = Servico.objects.order_by('preco')
-    return render(request, 'agenda/inicio.html', {'servicos': servicos})
+
+    # O "próximo horário livre" depende da duração do serviço. Usamos o serviço
+    # mais pedido (no empate, o mais barato), e a página diz qual é.
+    servico_padrao = (
+        Servico.objects.annotate(pedidos=Count('agendamento'))
+        .order_by('-pedidos', 'preco')
+        .first()
+    )
+    barbeiros = []
+    for barbeiro in Barbeiro.objects.filter(ativo=True).order_by('nome'):
+        proximo = proximo_horario_livre(barbeiro, servico_padrao) if servico_padrao else None
+        if proximo:
+            proximo = timezone.localtime(proximo)
+        barbeiros.append({
+            'barbeiro': barbeiro,
+            'proximo': proximo,
+            'rotulo_dia': _rotulo_dia(proximo.date()) if proximo else '',
+        })
+
+    return render(request, 'agenda/inicio.html', {
+        'servicos': servicos,
+        'fotos': FOTOS,
+        'barbeiros': barbeiros,
+        'servico_padrao': servico_padrao,
+        'dias_a_frente': DIAS_A_FRENTE,
+    })
 
 
 def agendar(request):

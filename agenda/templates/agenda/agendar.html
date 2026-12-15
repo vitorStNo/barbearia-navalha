@@ -1,33 +1,43 @@
 {% extends 'agenda/base.html' %}
+{% load static %}
 
 {% block titulo %}Agendar horário | Barbearia Navalha{% endblock %}
 
 {% block conteudo %}
-    <h2>Agendar horário</h2>
+    <div class="titulo-pagina">
+        <span class="italico">Reserve sua cadeira</span>
+        <h2>Agendar horário</h2>
+        <div class="divisor"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+    </div>
 
     {# Etapa 1: GET, as escolhas vão para a URL (?servico=1&barbeiro=2&dia=...) #}
-    <form method="get" action="{% url 'agenda:agendar' %}">
-        {{ escolha.as_div }}
-        <button type="submit">Ver horários</button>
-    </form>
+    <section class="cartao">
+        <h3><span class="italico suave">I.</span> Serviço, barbeiro e dia</h3>
+        <form method="get" action="{% url 'agenda:agendar' %}" class="form-escolha">
+            {{ escolha.as_div }}
+            <div><button type="submit">Ver horários</button></div>
+        </form>
+    </section>
 
     {# Etapa 2: só aparece depois que serviço, barbeiro e dia estão escolhidos #}
     {% if confirmacao %}
-        <hr>
-        <h3>
-            {{ escolha.cleaned_data.servico }} com {{ escolha.cleaned_data.barbeiro }}
-            em {{ escolha.cleaned_data.dia|date:"d/m" }}
-        </h3>
+        <section class="cartao">
+            <h3><span class="italico suave">II.</span> Horário e seus dados</h3>
+            <p class="italico suave">
+                {{ escolha.cleaned_data.servico }} com {{ escolha.cleaned_data.barbeiro }},
+                {{ escolha.cleaned_data.dia|date:"l, d/m" }}
+            </p>
 
-        {% if confirmacao.horario.field.choices %}
-            {# Sem "action": o POST vai para a mesma URL, com as escolhas da etapa 1 #}
-            <form method="post">
-                {% csrf_token %}
-                {{ confirmacao.as_div }}
-                <button type="submit">Confirmar agendamento</button>
-            </form>
-        {% else %}
-            <p>Nenhum horário livre nesse dia. Tente outro dia ou outro barbeiro.</p>
-        {% endif %}
+            {% if confirmacao.horario.field.choices %}
+                {# Sem "action": o POST vai para a mesma URL, com as escolhas da etapa 1 #}
+                <form method="post">
+                    {% csrf_token %}
+                    {{ confirmacao.as_div }}
+                    <button type="submit">Confirmar agendamento</button>
+                </form>
+            {% else %}
+                <p>Nenhum horário livre nesse dia. Tente outro dia ou outro barbeiro.</p>
+            {% endif %}
+        </section>
     {% endif %}
 {% endblock %}

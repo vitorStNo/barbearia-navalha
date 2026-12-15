@@ -11,6 +11,31 @@ PASSO = timedelta(minutes=10)   # horários oferecidos andam de 10 em 10 min
 FOLGA = timedelta(minutes=10)   # intervalo depois de cada atendimento
 DIAS_A_FRENTE = 5
 DOMINGO = 6                     # em Python, segunda = 0 ... domingo = 6
+NOMES_DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
+
+
+def status_funcionamento(agora=None):
+    """Diz se a barbearia está aberta agora e, se não, quando abre.
+
+    Devolve um dict, ex.: {'aberto': False, 'texto': 'Fechado · abre amanhã às 9h'}.
+    `agora` serve para os testes; sem ele, usa a hora atual.
+    """
+    agora = timezone.localtime(agora)
+    hoje = agora.date()
+    funciona_hoje = hoje.weekday() != DOMINGO
+
+    if funciona_hoje and ABERTURA <= agora.time() < FECHAMENTO:
+        return {'aberto': True, 'texto': f'Aberto agora · fecha às {FECHAMENTO.hour}h'}
+
+    if funciona_hoje and agora.time() < ABERTURA:
+        quando = 'hoje'
+    else:
+        dia = hoje + timedelta(days=1)
+        while dia.weekday() == DOMINGO:
+            dia += timedelta(days=1)
+        quando = 'amanhã' if dia == hoje + timedelta(days=1) else NOMES_DIAS[dia.weekday()]
+
+    return {'aberto': False, 'texto': f'Fechado · abre {quando} às {ABERTURA.hour}h'}
 
 
 def dias_disponiveis():
@@ -73,3 +98,12 @@ def horarios_livres(barbeiro, servico, dia):
         inicio += PASSO
 
     return livres
+
+
+def proximo_horario_livre(barbeiro, servico):
+    """Primeiro horário livre do barbeiro para o serviço, de hoje em diante (ou None)."""
+    for dia in dias_disponiveis():
+        livres = horarios_livres(barbeiro, servico, dia)
+        if livres:
+            return livres[0]
+    return None

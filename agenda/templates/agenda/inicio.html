@@ -1,20 +1,249 @@
 {% extends 'agenda/base.html' %}
+{% load static %}
+
+{% block topo %}
+    <section class="destaque">
+        <div class="container">
+            {# .entrada: anima ao carregar a página; cada linha do título sobe de trás de uma "máscara" #}
+            <div class="destaque-texto">
+                <span class="italico entrada" style="--atraso: 0">Barbearia tradicional desde 2026</span>
+                <h2>
+                    <span class="linha"><span style="--atraso: 1">Corte na régua,</span></span>
+                    <span class="linha"><span style="--atraso: 2">barba na navalha</span></span>
+                </h2>
+                <p class="entrada" style="--atraso: 3">Escolha o serviço, o barbeiro e o horário. Leva menos de um minuto, sem fila e sem ligação.</p>
+                <a class="botao entrada" style="--atraso: 4" href="{% url 'agenda:agendar' %}">Agendar horário</a>
+            </div>
+
+            {# Galeria: as fotos ficam empilhadas e só a "ativa" aparece. #}
+            {# O galeria.js troca a foto sozinho e abre o modal no clique. #}
+            {# Os data-* guardam o crédito de cada foto para o modal mostrar. #}
+            <div class="galeria entrada" style="--atraso: 2" data-galeria>
+                {# Selo redondo girando: o texto segue um círculo (textPath do SVG) #}
+                <div class="selo-giratorio" aria-hidden="true">
+                    <svg viewBox="0 0 200 200">
+                        <defs>
+                            <path id="circulo-selo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/>
+                        </defs>
+                        <circle cx="100" cy="100" r="98" class="selo-fundo"/>
+                        <circle cx="100" cy="100" r="60" class="selo-linha"/>
+                        {# textLength = comprimento do círculo (2 × π × 78 ≈ 490): o texto dá a volta certinha #}
+                        <text><textPath href="#circulo-selo" textLength="486" lengthAdjust="spacing">Barbearia Navalha ✦ Est. 2026 ✦ Corte &amp; Barba ✦</textPath></text>
+                    </svg>
+                    <span class="icone-navalha"></span>
+                </div>
+
+                <div class="galeria-pilha">
+                    <div class="galeria-moldura">
+                        {% for foto in fotos %}
+                            <button type="button"
+                                    class="galeria-foto{% if forloop.first %} ativa{% endif %}"
+                                    aria-label="Ampliar foto: {{ foto.legenda }}"
+                                    data-legenda="{{ foto.legenda }}"
+                                    data-autor="{{ foto.autor }}"
+                                    data-origem="{{ foto.origem }}"
+                                    data-licenca="{{ foto.licenca }}"
+                                    data-licenca-link="{{ foto.licenca_link }}">
+                                <img src="{% static 'agenda/img/galeria/'|add:foto.arquivo %}" alt="{{ foto.legenda }}"
+                                     {% if not forloop.first %}loading="lazy"{% endif %}>
+                            </button>
+                        {% endfor %}
+                        <span class="galeria-dica" aria-hidden="true">&#x2922; Ampliar</span>
+                    </div>
+                </div>
+
+                <div class="galeria-rodape">
+                    <p class="italico" data-legenda-atual>{{ fotos.0.legenda }}</p>
+                    <div class="galeria-pontos">
+                        {% for foto in fotos %}
+                            <button type="button" aria-label="Ver foto {{ forloop.counter }}"
+                                    {% if forloop.first %}aria-current="true"{% endif %}></button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Faixa rolante: o texto aparece duas vezes, e a animação anda metade da largura. #}
+    {# Quando a primeira metade sai, a segunda está no lugar dela: parece infinito. #}
+    <div class="faixa" aria-hidden="true">
+        <div class="faixa-trilho">
+            {% for vez in "12" %}
+                <span>Corte</span><span>Barba</span><span>Navalha</span><span>Toalha quente</span>
+                <span>Sobrancelha</span><span>Degradê</span><span>Desde 2026</span>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
 
 {% block conteudo %}
-    <h2>Nossos serviços</h2>
+    <ol class="passos">
+        <li class="revelar" style="--atraso: 0">
+            <span class="numero">I.</span>
+            <p class="titulo">Escolha o serviço</p>
+            <p>Corte, barba ou os dois. O preço aparece na hora.</p>
+        </li>
+        <li class="revelar" style="--atraso: 1">
+            <span class="numero">II.</span>
+            <p class="titulo">Barbeiro e horário</p>
+            <p>Só aparecem os horários livres de verdade.</p>
+        </li>
+        <li class="revelar" style="--atraso: 2">
+            <span class="numero">III.</span>
+            <p class="titulo">É só chegar</p>
+            <p>Seu horário fica guardado. Chegue 5 minutos antes.</p>
+        </li>
+    </ol>
 
-    {% if servicos %}
-        <ul>
-            {% for servico in servicos %}
-                <li>
-                    <strong>{{ servico.nome }}</strong>:
-                    R$ {{ servico.preco|floatformat:2 }}
-                    ({{ servico.duracao_minutos }} min)
-                    <a href="{% url 'agenda:agendar' %}?servico={{ servico.pk }}">Agendar</a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Nenhum serviço cadastrado ainda.</p>
+    {# A gravura antiga: é onde ela conta a história da casa #}
+    <section class="moda-antiga">
+        <figure class="revelar">
+            <img src="{% static 'agenda/img/barbearia-antiga.webp' %}" width="900" height="699" loading="lazy"
+                 alt="Gravura antiga de uma barbearia: o barbeiro faz a barba de um cliente enquanto outros esperam">
+            <figcaption class="italico">Uma barbearia do século XIX. Pouca coisa mudou.</figcaption>
+        </figure>
+        <div class="revelar" style="--atraso: 1">
+            <span class="italico suave">Nossa casa</span>
+            <h2>À moda antiga</h2>
+            <div class="divisor divisor-esquerda"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+            <p>
+                Barbearia de bairro, do jeito que sempre foi: cadeira boa, conversa sem pressa
+                e o barbeiro que já sabe como você gosta. A diferença é que agora dá para marcar pelo celular.
+            </p>
+            <ul class="lista-ornamento">
+                <li>Toalha quente na barba</li>
+                <li>Lâmina nova para cada cliente</li>
+                <li>Café passado na hora</li>
+            </ul>
+        </div>
+    </section>
+
+    {# Barbeiros com o próximo horário livre de cada um (calculado na view) #}
+    {% if barbeiros %}
+        <section class="barbeiros" id="barbeiros">
+            <div class="titulo-pagina revelar">
+                <span class="italico">Quem vai te atender</span>
+                <h2>Nossos barbeiros</h2>
+                <div class="divisor"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+            </div>
+
+            <div class="barbeiros-lista">
+                {% for item in barbeiros %}
+                    <article class="cartao barbeiro revelar" style="--atraso: {{ forloop.counter0 }}">
+                        {# Monograma: a inicial do nome dentro de um selo, como bordado antigo #}
+                        <div class="monograma" aria-hidden="true">{{ item.barbeiro.nome|first }}</div>
+                        <h3>{{ item.barbeiro.nome }}</h3>
+                        <p class="italico suave">Barbeiro da casa</p>
+
+                        {% if item.proximo %}
+                            <p class="proximo">
+                                <span class="proximo-rotulo">Próximo horário livre</span>
+                                <span class="proximo-quando">{{ item.rotulo_dia }}, {{ item.proximo|time:"H:i" }}</span>
+                                <span class="suave">para {{ servico_padrao }}</span>
+                            </p>
+                            {# Os três campos na URL: o agendamento já abre na etapa 2, com os horários #}
+                            <a class="botao" href="{% url 'agenda:agendar' %}?servico={{ servico_padrao.pk }}&barbeiro={{ item.barbeiro.pk }}&dia={{ item.proximo|date:'Y-m-d' }}">
+                                Agendar com {{ item.barbeiro.nome }}
+                            </a>
+                        {% else %}
+                            <p class="proximo">
+                                <span class="proximo-rotulo">Agenda cheia</span>
+                                <span class="suave">nos próximos dias</span>
+                            </p>
+                            <a class="botao botao-contorno" href="{{ barbearia.whatsapp_link }}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
     {% endif %}
+
+    {# id="servicos": o link "Serviços" do cabeçalho rola a página até aqui #}
+    <section class="cartao tabela-precos revelar" id="servicos">
+        <div class="titulo-pagina">
+            <span class="italico">Tabela de preços</span>
+            <h2>Serviços</h2>
+            <div class="divisor"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+        </div>
+
+        {% if servicos %}
+            <ul>
+                {% for servico in servicos %}
+                    <li class="preco-linha">
+                        <div class="preco-topo">
+                            <span class="titulo">{{ servico.nome }}</span>
+                            <span class="pontinhos" aria-hidden="true"></span>
+                            {# floatformat:"-2": "40" se for redondo, "42,50" se tiver centavos #}
+                            <span class="preco">R$ {{ servico.preco|floatformat:"-2" }}</span>
+                        </div>
+                        <div class="preco-baixo">
+                            <span class="italico">{{ servico.duracao_minutos }} minutos</span>
+                            <a href="{% url 'agenda:agendar' %}?servico={{ servico.pk }}">Agendar &rarr;</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="suave">Nenhum serviço cadastrado ainda.</p>
+        {% endif %}
+    </section>
+
+    {# Dúvidas: <details> abre e fecha sozinho, sem JavaScript #}
+    <section class="duvidas" id="duvidas">
+        <div class="titulo-pagina revelar">
+            <span class="italico">Antes de vir</span>
+            <h2>Dúvidas frequentes</h2>
+            <div class="divisor"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+        </div>
+
+        <div class="duvidas-lista revelar">
+            <details>
+                <summary>Preciso pagar alguma coisa para agendar?</summary>
+                <p>Não. O agendamento é de graça e você paga na barbearia, depois do atendimento, em dinheiro, Pix ou cartão.</p>
+            </details>
+            <details>
+                <summary>Com quanto tempo de antecedência posso agendar?</summary>
+                <p>De hoje até {{ dias_a_frente }} dias à frente, de segunda a sábado. Os horários andam de 10 em 10 minutos e só aparecem os que estão livres.</p>
+            </details>
+            <details>
+                <summary>E se eu me atrasar?</summary>
+                <p>Cada atendimento tem 10 minutos de folga, então um pequeno atraso tudo bem. Se for mais que isso, avise pelo WhatsApp para a gente reorganizar a agenda.</p>
+            </details>
+            <details>
+                <summary>Como cancelo ou remarco?</summary>
+                <p>
+                    Pelo WhatsApp: na tela de confirmação tem um botão que já abre a conversa com os dados do seu horário.
+                    Ou <a href="{{ barbearia.whatsapp_link }}" target="_blank" rel="noopener">fale com a gente aqui</a>.
+                </p>
+            </details>
+        </div>
+    </section>
+
+    {# Modal da galeria: <dialog> já sabe ser modal (fundo escuro, Esc fecha). #}
+    {# O galeria.js preenche a foto, a legenda e o crédito antes de abrir. #}
+    <dialog class="modal" id="modal-galeria" aria-label="Foto ampliada">
+        <div class="modal-conteudo">
+            <button type="button" class="modal-fechar" data-fechar aria-label="Fechar">&times;</button>
+            <figure>
+                <div class="modal-foto">
+                    <img src="" alt="" data-modal-img>
+                    <button type="button" class="modal-seta anterior" data-anterior aria-label="Foto anterior">&larr;</button>
+                    <button type="button" class="modal-seta proxima" data-proxima aria-label="Próxima foto">&rarr;</button>
+                </div>
+                <figcaption>
+                    <span class="titulo" data-modal-legenda></span>
+                    <span class="italico suave" data-modal-contador></span>
+                    <small class="credito">
+                        Foto: <a href="" target="_blank" rel="noopener" data-modal-autor></a>,
+                        <a href="" target="_blank" rel="noopener" data-modal-licenca></a>
+                    </small>
+                </figcaption>
+            </figure>
+        </div>
+    </dialog>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'agenda/galeria.js' %}" defer></script>
 {% endblock %}
