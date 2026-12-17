@@ -2,7 +2,36 @@
 {% load static %}
 
 {% block topo %}
-    <section class="destaque">
+    {# Abertura (tela de carregamento): só na primeira visita da sessão e só para quem #}
+    {# não pediu "menos movimento". Este script roda antes do resto da página aparecer: #}
+    {# ele marca o <html> com .abrindo, e só aí o CSS mostra a abertura. #}
+    {# A abertura inteira é animação de CSS e some sozinha, mesmo se outro script falhar. #}
+    <script>
+        try {
+            if (!sessionStorage.getItem('abertura') &&
+                !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('abrindo');
+                sessionStorage.setItem('abertura', 'vista');
+            }
+        } catch (erro) { /* navegador sem sessionStorage: segue sem abertura */ }
+    </script>
+    <div class="abertura" aria-hidden="true">
+        <div class="abertura-metade abertura-cima"></div>
+        <div class="abertura-metade abertura-baixo"></div>
+        <div class="abertura-conteudo">
+            <span class="icone-navalha"></span>
+            <p class="abertura-nome">Barbearia Navalha</p>
+            <p class="abertura-contador"><span data-abertura-numero>00</span></p>
+        </div>
+        <div class="abertura-corte"></div>
+    </div>
+
+    {# Barra de progresso no topo da tela: um poste de barbeiro que enche conforme a página rola #}
+    <div class="progresso" aria-hidden="true"></div>
+
+    {# data-rolagem="saida": --p vai de 0 (página no topo) a 1 (destaque saiu da tela). #}
+    {# O texto sobe e a galeria desce um pouco: as duas camadas se afastam (parallax). #}
+    <section class="destaque" data-rolagem="saida">
         <div class="container">
             {# .entrada: anima ao carregar a página; cada linha do título sobe de trás de uma "máscara" #}
             <div class="destaque-texto">
@@ -12,7 +41,8 @@
                     <span class="linha"><span style="--atraso: 2">barba na navalha</span></span>
                 </h2>
                 <p class="entrada" style="--atraso: 3">Escolha o serviço, o barbeiro e o horário. Leva menos de um minuto, sem fila e sem ligação.</p>
-                <a class="botao entrada" style="--atraso: 4" href="{% url 'agenda:agendar' %}">Agendar horário</a>
+                {# data-magnetico: o botão "puxa" na direção do mouse quando ele chega perto (cinema.js) #}
+                <a class="botao entrada" style="--atraso: 4" href="{% url 'agenda:agendar' %}" data-magnetico>Agendar horário</a>
             </div>
 
             {# Galeria: as fotos ficam empilhadas e só a "ativa" aparece. #}
@@ -38,6 +68,7 @@
                         {% for foto in fotos %}
                             <button type="button"
                                     class="galeria-foto{% if forloop.first %} ativa{% endif %}"
+                                    data-cursor="Ampliar"
                                     aria-label="Ampliar foto: {{ foto.legenda }}"
                                     data-legenda="{{ foto.legenda }}"
                                     data-autor="{{ foto.autor }}"
@@ -75,6 +106,73 @@
             {% endfor %}
         </div>
     </div>
+
+    {# Mergulho: a seção é bem alta (260% da tela), mas o conteúdo fica "grudado" #}
+    {# (sticky) enquanto ela passa. data-rolagem="fixo": --p vai de 0 a 1 durante #}
+    {# esse trecho. A foto em arco cresce até a tela toda e as palavras abrem caminho. #}
+    {# As camadas da "porta": sombra, aro de tinta, borda de papel e a foto. Todas usam #}
+    {# o mesmo recorte em arco (variáveis --t, --s, --b e --raio no CSS), só que um #}
+    {# pouco maiores (--e): é assim que nasce a moldura, já que o clip-path corta bordas. #}
+    {% with foto=fotos.3 %}
+        <section class="mergulho" data-rolagem="fixo" aria-label="Bem-vindo à Barbearia Navalha">
+            <div class="mergulho-tela">
+                <p class="mergulho-palavra mergulho-esquerda" aria-hidden="true">A cadeira</p>
+                <p class="mergulho-palavra mergulho-direita italico" aria-hidden="true">é sua.</p>
+
+                <div class="mergulho-camada mergulho-sombra" aria-hidden="true"></div>
+                <div class="mergulho-camada mergulho-aro" aria-hidden="true"></div>
+                <div class="mergulho-camada mergulho-borda" aria-hidden="true"></div>
+                {# srcset: o navegador escolhe a versão grande (2400 px) em telas grandes. #}
+                {# A grande só existe desta foto (galeria-4): se trocar a foto, troque aqui também. #}
+                <div class="mergulho-camada mergulho-foto">
+                    <img src="{% static 'agenda/img/galeria/'|add:foto.arquivo %}"
+                         srcset="{% static 'agenda/img/galeria/galeria-4.webp' %} 1200w, {% static 'agenda/img/galeria/galeria-4-grande.webp' %} 2400w"
+                         sizes="100vw" alt="{{ foto.legenda }}" loading="lazy">
+                </div>
+
+                {# A porta: vidro escuro com letreiro dourado, como nas barbearias antigas. #}
+                {# São duas folhas, cada uma com uma cópia do letreiro, e cada folha só #}
+                {# mostra a sua metade (clip-path). Ao rolar, elas se abrem para os lados. #}
+                <div class="mergulho-camada mergulho-porta" aria-hidden="true">
+                    {% for lado in "ed" %}
+                        <div class="porta-folha {% if forloop.first %}porta-esquerda{% else %}porta-direita{% endif %}">
+                            <div class="porta-friso"></div>
+                            <div class="porta-letreiro">
+                                <span class="icone-navalha"></span>
+                                <span class="porta-italico">Barbearia</span>
+                                <span class="porta-nome">Navalha</span>
+                                <span class="porta-linha"></span>
+                                <span class="porta-detalhe">Corte &amp; Barba · Est. 2026</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# O mesmo selo giratório do topo, preso no canto do arco #}
+                <div class="selo-giratorio mergulho-selo" aria-hidden="true">
+                    <svg viewBox="0 0 200 200">
+                        <defs>
+                            <path id="circulo-selo-mergulho" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/>
+                        </defs>
+                        <circle cx="100" cy="100" r="98" class="selo-fundo"/>
+                        <circle cx="100" cy="100" r="60" class="selo-linha"/>
+                        <text><textPath href="#circulo-selo-mergulho" textLength="486" lengthAdjust="spacing">Entre sem bater ✦ Corte &amp; Barba ✦ Est. 2026 ✦</textPath></text>
+                    </svg>
+                    <span class="icone-navalha"></span>
+                </div>
+
+                <p class="mergulho-dica italico" aria-hidden="true">Role para entrar <span>&darr;</span></p>
+                <div class="mergulho-legenda">
+                    <span class="italico">Barbearia Navalha · Est. 2026</span>
+                    <p class="titulo">Bem-vindo.</p>
+                    <small class="credito">
+                        Foto: <a href="{{ foto.origem }}" target="_blank" rel="noopener">{{ foto.autor }}</a>,
+                        <a href="{{ foto.licenca_link }}" target="_blank" rel="noopener">{{ foto.licenca }}</a>
+                    </small>
+                </div>
+            </div>
+        </section>
+    {% endwith %}
 {% endblock %}
 
 {% block conteudo %}
@@ -96,26 +194,130 @@
         </li>
     </ol>
 
-    {# A gravura antiga: é onde ela conta a história da casa #}
-    <section class="moda-antiga">
-        <figure class="revelar">
-            <img src="{% static 'agenda/img/barbearia-antiga.webp' %}" width="900" height="699" loading="lazy"
-                 alt="Gravura antiga de uma barbearia: o barbeiro faz a barba de um cliente enquanto outros esperam">
-            <figcaption class="italico">Uma barbearia do século XIX. Pouca coisa mudou.</figcaption>
-        </figure>
-        <div class="revelar" style="--atraso: 1">
-            <span class="italico suave">Nossa casa</span>
+    {# Nossa casa: a navalha gira como ponteiro de relógio conforme a página rola, #}
+    {# e o texto vai "pegando tinta" palavra por palavra (rolagem.js). #}
+    {# data-rolagem: o rolagem.js mede a seção e guarda o progresso em --p (0 a 1). #}
+    <section class="manifesto" data-rolagem>
+        <div class="manifesto-selo revelar" aria-hidden="true">
+            <span class="icone-navalha"></span>
+        </div>
+        <div>
+            <span class="italico suave revelar">Nossa casa</span>
             <h2>À moda antiga</h2>
-            <div class="divisor divisor-esquerda"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
-            <p>
+            <div class="divisor divisor-esquerda revelar"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+            <p class="texto-tinta" data-palavras>
                 Barbearia de bairro, do jeito que sempre foi: cadeira boa, conversa sem pressa
                 e o barbeiro que já sabe como você gosta. A diferença é que agora dá para marcar pelo celular.
             </p>
             <ul class="lista-ornamento">
-                <li>Toalha quente na barba</li>
-                <li>Lâmina nova para cada cliente</li>
-                <li>Café passado na hora</li>
+                <li class="revelar">Toalha quente na barba</li>
+                <li class="revelar" style="--atraso: 1">Lâmina nova para cada cliente</li>
+                <li class="revelar" style="--atraso: 2">Café passado na hora</li>
             </ul>
+        </div>
+    </section>
+
+    {# O ritual: a coluna da esquerda fica "grudada" (position: sticky) enquanto #}
+    {# as etapas passam pela direita. A etapa no meio da tela acende. #}
+    {# .sangria: a seção vai de ponta a ponta da tela, mesmo dentro do .container. #}
+    <section class="ritual sangria" id="ritual">
+        <div class="container ritual-grade">
+            <div class="ritual-fixo">
+                <span class="italico">Corte + barba, do começo ao fim</span>
+                <h2>O ritual<br>da casa</h2>
+                <p class="ritual-contador" aria-hidden="true">
+                    <span data-ritual-numero>I</span><small>/ V</small>
+                </p>
+            </div>
+
+            {# data-rolagem="meio": --p mede quanto da lista já passou do meio da tela (a linha que enche) #}
+            <ol class="ritual-etapas" data-rolagem="meio">
+                <li class="ritual-etapa" data-numero="I">
+                    <span class="ritual-tempo">5 minutos</span>
+                    <h3>Café e conversa</h3>
+                    <p>Café passado na hora enquanto você conta como quer o corte. Foto no celular também vale.</p>
+                </li>
+                <li class="ritual-etapa" data-numero="II">
+                    <span class="ritual-tempo">5 minutos</span>
+                    <h3>Toalha quente</h3>
+                    <p>O vapor abre os poros e amacia os fios. É o que faz a navalha deslizar sem irritar a pele.</p>
+                </li>
+                <li class="ritual-etapa" data-numero="III">
+                    <span class="ritual-tempo">20 minutos</span>
+                    <h3>Corte na régua</h3>
+                    <p>Máquina, tesoura e pente. Degradê feito no detalhe, conferido de todos os lados.</p>
+                </li>
+                <li class="ritual-etapa" data-numero="IV">
+                    <span class="ritual-tempo">15 minutos</span>
+                    <h3>Barba na navalha</h3>
+                    <p>Espuma no pincel e lâmina nova, aberta na sua frente. Contorno desenhado com calma.</p>
+                </li>
+                <li class="ritual-etapa" data-numero="V">
+                    <span class="ritual-tempo">5 minutos</span>
+                    <h3>Acabamento</h3>
+                    <p>Loção pós-barba, pomada no cabelo e o espelho na nuca para você aprovar.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    {# Os números contam de 0 até o valor quando aparecem (rolagem.js). #}
+    {# O valor final já está no HTML: sem JavaScript, ele só aparece parado. #}
+    <section class="numeros" aria-label="A casa em números">
+        <div class="numero-item revelar">
+            <span class="numero-grande" data-contar>6</span>
+            <p class="italico">dias por semana de portas abertas</p>
+        </div>
+        <div class="numero-item revelar" style="--atraso: 1">
+            <span class="numero-grande"><span data-contar>10</span><small>min</small></span>
+            <p class="italico">de folga entre um cliente e outro</p>
+        </div>
+        <div class="numero-item revelar" style="--atraso: 2">
+            <span class="numero-grande" data-contar>{{ dias_a_frente }}</span>
+            <p class="italico">dias à frente para agendar</p>
+        </div>
+        <div class="numero-item revelar" style="--atraso: 3">
+            <span class="numero-grande" data-contar>0</span>
+            <p class="italico">minutos de fila na porta</p>
+        </div>
+    </section>
+
+    {# Vitrine: a tela "gruda" e o trilho de fotos anda para o lado enquanto a página #}
+    {# desce. O rolagem.js calcula a altura da seção (= quanto o trilho precisa andar) #}
+    {# e inclina as fotos conforme a velocidade da rolagem. No celular, vira um #}
+    {# carrossel comum, de arrastar com o dedo. #}
+    <section class="vitrine sangria" data-rolagem="fixo" data-vitrine>
+        <div class="vitrine-tela">
+            <div class="container vitrine-topo">
+                <div>
+                    <span class="italico">Feito aqui</span>
+                    <h2>Os cortes da casa</h2>
+                </div>
+                <p class="vitrine-contador" aria-hidden="true">
+                    <span data-vitrine-numero>01</span> / {{ fotos|length|stringformat:"02d" }}
+                </p>
+            </div>
+            <div class="vitrine-trilho">
+                {% for foto in fotos %}
+                    <figure class="vitrine-quadro">
+                        <div class="vitrine-foto">
+                            <img src="{% static 'agenda/img/galeria/'|add:foto.arquivo %}" alt="{{ foto.legenda }}" loading="lazy">
+                        </div>
+                        <figcaption>
+                            <span class="vitrine-numero">{{ forloop.counter|stringformat:"02d" }}</span>
+                            <span class="titulo">{{ foto.legenda }}</span>
+                            <small class="credito">
+                                Foto: <a href="{{ foto.origem }}" target="_blank" rel="noopener">{{ foto.autor }}</a>,
+                                <a href="{{ foto.licenca_link }}" target="_blank" rel="noopener">{{ foto.licenca }}</a>
+                            </small>
+                        </figcaption>
+                    </figure>
+                {% endfor %}
+                <a class="vitrine-fim" href="{% url 'agenda:agendar' %}" data-cursor="Agendar">
+                    <span class="italico">Gostou?</span>
+                    <span class="titulo">Agende o seu &rarr;</span>
+                </a>
+            </div>
         </div>
     </section>
 
@@ -170,7 +372,8 @@
         {% if servicos %}
             <ul>
                 {% for servico in servicos %}
-                    <li class="preco-linha">
+                    {# --i: a posição da linha; cada uma entra um pouco depois da anterior #}
+                    <li class="preco-linha" style="--i: {{ forloop.counter0 }}">
                         <div class="preco-topo">
                             <span class="titulo">{{ servico.nome }}</span>
                             <span class="pontinhos" aria-hidden="true"></span>
@@ -187,6 +390,38 @@
         {% else %}
             <p class="suave">Nenhum serviço cadastrado ainda.</p>
         {% endif %}
+    </section>
+
+    {# Depoimentos: bilhetes presos com fita, cada um rolando numa velocidade #}
+    {# (data-paralaxe). A barbearia é fictícia, e o aviso embaixo deixa isso claro. #}
+    <section class="depoimentos" id="depoimentos">
+        <div class="titulo-pagina revelar">
+            <span class="italico">Quem senta na cadeira</span>
+            <h2>O que dizem</h2>
+            <div class="divisor"><img src="{% static 'agenda/img/tesoura.png' %}" alt=""></div>
+        </div>
+
+        <div class="depoimentos-lista">
+            <div class="depoimento-vaga">
+                <figure class="depoimento revelar" style="--giro: -2deg" data-paralaxe="0.05">
+                    <blockquote>Marquei pelo celular na hora do almoço e às seis já estava na cadeira. Sem fila e sem ligação.</blockquote>
+                    <figcaption>Rafael M.<span>cliente desde a inauguração</span></figcaption>
+                </figure>
+            </div>
+            <div class="depoimento-vaga">
+                <figure class="depoimento revelar" style="--giro: 1.5deg; --atraso: 1" data-paralaxe="0.12">
+                    <blockquote>A toalha quente antes da navalha vale a visita. Saí com a barba mais bem feita que a do meu avô.</blockquote>
+                    <figcaption>Diego A.<span>vem a cada quinze dias</span></figcaption>
+                </figure>
+            </div>
+            <div class="depoimento-vaga">
+                <figure class="depoimento revelar" style="--giro: -1deg; --atraso: 2" data-paralaxe="0.07">
+                    <blockquote>Café passado na hora e um barbeiro que lembra como eu gosto do corte. Coisa rara hoje em dia.</blockquote>
+                    <figcaption>Thiago S.<span>corte + barba</span></figcaption>
+                </figure>
+            </div>
+        </div>
+        <p class="depoimentos-nota italico suave">Depoimentos ilustrativos: a Barbearia Navalha é um projeto de portfólio.</p>
     </section>
 
     {# Dúvidas: <details> abre e fecha sozinho, sem JavaScript #}
@@ -220,6 +455,20 @@
         </div>
     </section>
 
+    {# Chamada final: duas linhas de letreiro que andam em sentidos opostos #}
+    {# conforme a página rola (--direcao: -1 vai para a esquerda, 1 para a direita). #}
+    <section class="chamada sangria" data-rolagem>
+        <div class="chamada-letreiro" aria-hidden="true">
+            <span class="chamada-linha" style="--direcao: -1">Corte ✦ Barba ✦ Navalha ✦ Corte ✦ Barba ✦ Navalha</span>
+            <span class="chamada-linha" style="--direcao: 1">Toalha quente ✦ Degradê ✦ Café ✦ Toalha quente ✦ Degradê</span>
+        </div>
+        <div class="container">
+            <h2>Sua cadeira está esperando</h2>
+            <p class="revelar" style="--atraso: 1">Escolha o horário agora e chegue só na hora de sentar.</p>
+            <a class="botao revelar" style="--atraso: 2" href="{% url 'agenda:agendar' %}" data-magnetico>Agendar horário</a>
+        </div>
+    </section>
+
     {# Modal da galeria: <dialog> já sabe ser modal (fundo escuro, Esc fecha). #}
     {# O galeria.js preenche a foto, a legenda e o crédito antes de abrir. #}
     <dialog class="modal" id="modal-galeria" aria-label="Foto ampliada">
@@ -246,4 +495,8 @@
 
 {% block scripts %}
     <script src="{% static 'agenda/galeria.js' %}" defer></script>
+    {# type="module": cada arquivo tem o próprio "espaço de nomes" (os dois têm um #}
+    {# `const reduzir` e não brigam) e já espera a página carregar, como o defer. #}
+    <script type="module" src="{% static 'agenda/rolagem.js' %}"></script>
+    <script type="module" src="{% static 'agenda/cinema.js' %}"></script>
 {% endblock %}

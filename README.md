@@ -18,6 +18,13 @@ Sistema de agendamento online para uma barbearia, feito com Django.
 
 1. Clone o repositório
 2. Crie e ative o ambiente virtual
-3. Rode `pip install django`
+3. Rode `pip install -r requirements.txt`
 4. Rode `python manage.py migrate`
-5. Rode `python manage.py runserver`    
+5. Rode `python manage.py runserver`
+
+## Testes
+
+Os testes usam pytest e ficam em `agenda/tests/`. Eles cobrem as regras de horário, o agendamento do cliente e o painel do dono.
+
+1. Rode `pip install -r requirements-dev.txt`
+2. Rode `pytest`    

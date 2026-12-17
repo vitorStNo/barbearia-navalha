@@ -93,6 +93,7 @@ a:hover {
 
 main {
     flex: 1;
+    overflow-x: clip;           /* nada passa da largura da tela (ex.: o letreiro da chamada final) */
 }
 
 .conteudo {
@@ -675,37 +676,63 @@ html:has(.modal[open]) {
     color: var(--tinta);
 }
 
-/* "À moda antiga": a gravura do século XIX + texto sobre a casa */
-.moda-antiga {
+/* "Nossa casa / À moda antiga": selo com a navalha + texto que pega tinta */
+.manifesto {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 0.8fr 1.2fr;
     align-items: center;
-    gap: 3rem;
-    margin-bottom: 4.5rem;
+    gap: 3.5rem;
+    margin-bottom: 5.5rem;
 }
 
-.moda-antiga figure {
-    margin: 0;
-}
-
-.moda-antiga figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.moda-antiga figcaption {
-    margin-top: 0.6rem;
-    text-align: center;
-    color: var(--tinta-suave);
-}
-
-.moda-antiga h2 {
+.manifesto h2 {
     margin-top: 0.2rem;
 }
 
-.moda-antiga .italico.suave {
+.manifesto .italico.suave {
+    display: block;
     font-size: 1.15rem;
+}
+
+/* Selo mostarda com aro duplo; a navalha no meio gira como um ponteiro.
+   --p vem do rolagem.js (0 a 1); sem ele, fica no meio (0.5). */
+.manifesto-selo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--mostarda) var(--textura);
+    box-shadow: 0 0 0 10px var(--papel), 0 0 0 12px var(--tinta), 12px 14px 0 12px var(--tinta);
+}
+
+.manifesto-selo .icone-navalha {
+    width: 82%;
+    height: 36%;
+    background: var(--tinta);
+    rotate: calc(var(--p, 0.5) * 150deg - 75deg);
+}
+
+/* Texto grande que "pega tinta": as palavras começam claras e escurecem
+   conforme a página rola (rolagem.js coloca .acesa) */
+.texto-tinta {
+    margin: 0 0 1.5rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    line-height: 1.45;
+}
+
+.texto-tinta .palavra {
+    opacity: 0.16;
+    transition: opacity 0.35s ease;
+}
+
+.texto-tinta .palavra.acesa {
+    opacity: 1;
 }
 
 .divisor-esquerda {
@@ -1228,9 +1255,13 @@ tr.encerrado td {
         order: -1;              /* no celular a galeria vem primeiro, como no cartaz */
     }
 
-    .moda-antiga {
+    .manifesto {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        gap: 2.5rem;
+    }
+
+    .manifesto-selo {
+        max-width: 230px;
     }
 
     .modal-conteudo {
@@ -1281,7 +1312,8 @@ tr.encerrado td {
    --atraso (no HTML) faz cada item começar um pouco depois do anterior. */
 .js .entrada {
     animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms);
+    /* --espera: tempo da abertura (seção 17); sem abertura, 0 */
+    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms + var(--espera, 0ms));
 }
 
 @keyframes entrar {
@@ -1302,7 +1334,7 @@ tr.encerrado td {
 
 .js .destaque h2 .linha > span {
     animation: subir 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms);
+    animation-delay: calc(var(--atraso, 0) * 120ms + 100ms + var(--espera, 0ms));
 }
 
 @keyframes subir {
@@ -1639,6 +1671,1334 @@ tr.encerrado td {
     .selo-giratorio svg,
     .poste,
     .status.aberto .status-ponto {
+        animation: none;
+    }
+}
+
+/* =========================================================
+   16. Rolagem: animações que acompanham a página
+   O rolagem.js mede cada seção e guarda o progresso em --p
+   (0 a 1). Aqui o CSS transforma esse número em movimento.
+   Sempre com um valor reserva, ex.: var(--p, 0.5), para a
+   página ficar certa mesmo sem JavaScript.
+   ========================================================= */
+
+/* Seção de ponta a ponta da tela, mesmo dentro do .container:
+   a margem negativa "puxa" as laterais até a borda da tela. */
+.sangria {
+    margin-inline: calc(50% - 50vw);
+}
+
+/* ---------- Barra de progresso: poste de barbeiro no topo ----------
+   clip-path recorta a barra: mostra só a parte já rolada. */
+.progresso {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 5px;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--vermelho) 0 10px,
+        var(--papel) 10px 20px,
+        var(--mostarda) 20px 30px,
+        var(--papel) 30px 40px
+    );
+    background-size: 56.57px 100%;
+    border-bottom: 1px solid var(--tinta);
+    clip-path: inset(0 calc((1 - var(--progresso, 0)) * 100%) 0 0);
+    pointer-events: none;
+}
+
+/* ---------- Destaque: as camadas se afastam ao rolar (parallax) ----------
+   `translate` é uma propriedade separada de `transform`, então não
+   atrapalha a animação de entrada (.entrada), que usa transform. */
+.destaque-texto {
+    translate: 0 calc(var(--p, 0) * -70px);
+}
+
+.destaque .galeria {
+    translate: 0 calc(var(--p, 0) * 50px);
+}
+
+/* ---------- O ritual: coluna fixa + etapas que acendem ---------- */
+.ritual {
+    margin-bottom: 5rem;
+    padding: 6rem 0;
+    background: var(--tinta);
+    color: var(--papel);
+    border-top: 4px solid var(--mostarda);
+    border-bottom: 4px solid var(--mostarda);
+}
+
+.ritual-grade {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    align-items: start;
+    gap: 4rem;
+}
+
+/* sticky: rola junto até encostar em top, e ali "gruda"
+   enquanto a coluna das etapas continua passando */
+.ritual-fixo {
+    position: sticky;
+    top: 18vh;
+}
+
+.ritual-fixo .italico {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    color: var(--mostarda);
+}
+
+.ritual-fixo h2 {
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+}
+
+.ritual-contador {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 2.5rem 0 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    color: var(--mostarda);
+}
+
+.ritual-contador span {
+    display: inline-block;
+    font-size: 6rem;
+    line-height: 1;
+}
+
+.ritual-contador span.trocou {
+    animation: numero-trocar 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes numero-trocar {
+    from { opacity: 0; transform: translateY(35%); }
+}
+
+.ritual-contador small {
+    font-size: 1.6rem;
+    color: var(--papel-escuro);
+}
+
+/* A lista: um trilho apagado (::before) e a linha mostarda que enche (::after) */
+.ritual-etapas {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 3.25rem;
+}
+
+.ritual-etapas::before,
+.ritual-etapas::after {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    left: 10px;
+    width: 3px;
+    background: #4a4238;
+}
+
+.ritual-etapas::after {
+    background: var(--mostarda);
+    transform-origin: top;
+    scale: 1 var(--p, 1);
+}
+
+.ritual-etapa {
+    position: relative;
+    min-height: 52vh;           /* cada etapa "segura" a tela um pouco */
+    padding-bottom: 2rem;
+    transition: opacity 0.5s ease;
+}
+
+.ritual-etapa:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+}
+
+/* Com JavaScript, as etapas que não estão no meio da tela ficam apagadas */
+.js .ritual-etapa:not(.ativo) {
+    opacity: 0.3;
+}
+
+/* A bolinha no trilho: vazia, cheia quando passou, maior quando ativa */
+.ritual-etapa::before {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    left: calc(-3.25rem + 1px);
+    z-index: 1;
+    width: 21px;
+    height: 21px;
+    border: 3px solid var(--mostarda);
+    border-radius: 50%;
+    background: var(--tinta);
+    transition: background 0.3s, scale 0.3s;
+}
+
+.ritual-etapa.passou::before {
+    background: var(--mostarda);
+}
+
+.ritual-etapa.ativo::before {
+    scale: 1.3;
+}
+
+.ritual-tempo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mostarda);
+}
+
+.ritual-etapa h3 {
+    margin: 0.3rem 0 0.75rem;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js .ritual-etapa:not(.ativo) h3 {
+    translate: -12px 0;
+}
+
+.ritual-etapa p {
+    max-width: 430px;
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--papel-escuro);
+}
+
+/* ---------- A casa em números ---------- */
+.numeros {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 5rem;
+    border-top: 2px solid var(--tinta);
+    border-bottom: 2px solid var(--tinta);
+}
+
+.numero-item {
+    padding: 2.25rem 1rem;
+    text-align: center;
+    border-left: 1px dashed var(--tinta-suave);
+}
+
+.numero-item:first-child {
+    border-left: 0;
+}
+
+.numero-grande {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3.2rem, 7vw, 5rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;   /* todos os dígitos com a mesma largura: o número não "pula" ao contar */
+}
+
+.numero-grande small {
+    font-size: 0.35em;
+    margin-left: 0.15em;
+    color: var(--mostarda-escura);
+}
+
+.numero-item p {
+    margin: 0.6rem 0 0;
+    font-size: 1.05rem;
+    color: var(--tinta-suave);
+}
+
+/* ---------- Tabela de preços: as linhas entram uma a uma ----------
+   A seção ganha .visivel (efeitos.js); aí cada linha entra com um
+   atraso de --i, e os pontinhos se "desenham" da esquerda para a direita. */
+.js .tabela-precos:not(.visivel) .preco-linha {
+    opacity: 0;
+}
+
+.js .tabela-precos.visivel .preco-linha {
+    animation: linha-entrar 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 250ms);
+}
+
+@keyframes linha-entrar {
+    from { opacity: 0; transform: translateX(-16px); }
+}
+
+.js .tabela-precos.visivel .pontinhos {
+    transform-origin: left;
+    animation: pontinhos-desenhar 0.9s ease-out both;
+    animation-delay: calc(var(--i, 0) * 110ms + 450ms);
+}
+
+@keyframes pontinhos-desenhar {
+    from { scale: 0 1; }
+}
+
+/* ---------- Depoimentos: bilhetes presos com fita ---------- */
+.depoimentos {
+    margin-top: 5rem;
+}
+
+.depoimentos-lista {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+    gap: 2rem;
+}
+
+.depoimento-vaga:nth-child(2) {
+    margin-top: 3.5rem;         /* o do meio mais baixo: parecem pregados à mão */
+}
+
+.depoimento {
+    position: relative;
+    margin: 0;
+    padding: 2.4rem 1.5rem 1.5rem;
+    background: var(--papel-claro) var(--textura);
+    border: 2px solid var(--tinta);
+    box-shadow: var(--sombra);
+    rotate: var(--giro, 0deg);
+}
+
+.depoimento::before {           /* o pedaço de fita adesiva */
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgba(242, 181, 68, 0.75);
+    border: 1px solid rgba(29, 26, 22, 0.2);
+}
+
+.depoimento blockquote {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+
+.depoimento blockquote::before {
+    content: '\201C';           /* “ */
+    display: block;
+    height: 2rem;
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--mostarda-escura);
+}
+
+.depoimento figcaption {
+    margin-top: 1.1rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--tinta-suave);
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.depoimento figcaption span {
+    display: block;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tinta-suave);
+}
+
+.depoimentos-nota {
+    margin: 3rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+/* ---------- Chamada final: letreiro que anda com a rolagem ---------- */
+.chamada {
+    margin-top: 5.5rem;
+    margin-bottom: -4rem;       /* encosta no rodapé (o .conteudo tem 4rem embaixo) */
+    padding: 4.5rem 0 5rem;
+    background: var(--mostarda) var(--textura);
+    border-top: 4px solid var(--tinta);
+    text-align: center;
+}
+
+/* align-items: center centraliza mesmo quando a linha é mais larga que a tela */
+.chamada-letreiro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2.75rem;
+}
+
+.chamada-linha {
+    white-space: nowrap;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    /* --p 0.5 (meio da tela) = no lugar; antes e depois, desliza para os lados */
+    translate: calc((var(--p, 0.5) - 0.5) * var(--direcao, 1) * 30%) 0;
+}
+
+.chamada-linha:nth-child(2) {   /* segunda linha só com o contorno das letras */
+    color: transparent;
+    -webkit-text-stroke: 2px var(--tinta);
+}
+
+.chamada h2 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+}
+
+.chamada p {
+    margin: 0.75rem 0 2rem;
+    font-size: 1.1rem;
+}
+
+.chamada .botao {
+    box-shadow: 4px 4px 0 var(--papel);
+}
+
+.chamada .botao:hover {
+    box-shadow: 6px 6px 0 var(--papel);
+}
+
+/* ---------- Celular e tablet ---------- */
+@media (max-width: 760px) {
+    .ritual {
+        padding: 4rem 0;
+    }
+
+    .ritual-grade {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+
+    .ritual-fixo {
+        position: static;       /* no celular não gruda: a tela é estreita demais */
+    }
+
+    .ritual-contador {
+        display: none;
+    }
+
+    .ritual-etapa {
+        min-height: 0;
+        padding-bottom: 2.75rem;
+    }
+
+    .numeros {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .numero-item:nth-child(3) {
+        border-left: 0;
+    }
+
+    .numero-item:nth-child(n + 3) {
+        border-top: 1px dashed var(--tinta-suave);
+    }
+
+    .depoimentos-lista {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+
+    .depoimento-vaga:nth-child(2) {
+        margin-top: 0;
+    }
+}
+
+/* ---------- Menos movimento: tudo parado no lugar ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .destaque-texto,
+    .destaque .galeria,
+    .chamada-linha {
+        translate: none;
+    }
+
+    .js .tabela-precos .preco-linha,
+    .js .tabela-precos .pontinhos,
+    .ritual-contador span.trocou {
+        animation: none;
+        opacity: 1;
+    }
+
+    .ritual-etapa,
+    .ritual-etapa h3,
+    .ritual-etapa::before {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   17. Cinema: abertura, mergulho, vitrine, títulos letra
+   por letra, cursor próprio e transição entre páginas
+   ========================================================= */
+
+/* ---------- Abertura (só com .abrindo no <html>) ----------
+   Tudo aqui é animação de CSS com atraso marcado, como um roteiro:
+   0,0s  navalha entra girando, nome aparece, contador corre
+   1,1s  conteúdo some
+   1,2s  a "lâmina" corta a tela ao meio
+   1,5s  as duas metades se abrem (para cima e para baixo)
+   2,3s  a abertura some de vez (visibility: hidden)
+   --espera atrasa as animações do destaque até a cortina abrir. */
+.abertura {
+    display: none;
+}
+
+.abrindo {
+    --espera: 1700ms;
+}
+
+.abrindo .abertura {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    animation: abertura-sumir 0s 2.3s forwards;
+}
+
+@keyframes abertura-sumir {
+    to { visibility: hidden; }
+}
+
+.abertura-metade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50.5%;              /* um fio a mais: as metades se sobrepõem, sem fresta */
+    background: var(--tinta) var(--textura);
+    animation: 0.8s cubic-bezier(0.7, 0, 0.2, 1) 1.5s forwards;
+}
+
+.abertura-cima {
+    top: 0;
+    animation-name: abrir-cima;
+}
+
+.abertura-baixo {
+    bottom: 0;
+    animation-name: abrir-baixo;
+}
+
+@keyframes abrir-cima {
+    to { translate: 0 -100%; }
+}
+
+@keyframes abrir-baixo {
+    to { translate: 0 100%; }
+}
+
+.abertura-conteudo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    animation: abertura-conteudo-sair 0.35s ease 1.1s forwards;
+}
+
+@keyframes abertura-conteudo-sair {
+    to { opacity: 0; scale: 0.94; }
+}
+
+.abertura .icone-navalha {
+    width: 230px;
+    height: 96px;
+    animation: navalha-entrar 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes navalha-entrar {
+    from { rotate: -80deg; scale: 0.5; opacity: 0; }
+}
+
+.abertura-nome {
+    margin: 1rem 0 0.4rem;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--papel);
+    animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+.abertura-contador {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--mostarda);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A lâmina: uma linha mostarda que atravessa a tela da esquerda para a direita */
+.abertura-corte {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 3px;
+    margin-top: -1px;
+    background: var(--mostarda);
+    box-shadow: 0 0 18px var(--mostarda);
+    transform-origin: left;
+    scale: 0 1;
+    animation:
+        corte 0.35s cubic-bezier(0.7, 0, 0.2, 1) 1.2s forwards,
+        corte-sumir 0.3s ease 1.65s forwards;
+}
+
+@keyframes corte {
+    to { scale: 1 1; }
+}
+
+@keyframes corte-sumir {
+    to { opacity: 0; }
+}
+
+/* ---------- Mergulho: a "porta" em arco que se abre até a tela toda ----------
+   --q: 0 a 1 nos primeiros 70% da rolagem (o arco cresce)
+   --r: 0 a 1 no fim (a legenda "Bem-vindo." aparece)
+   clamp(0, x, 1) prende o número entre 0 e 1, igual ao limitar() do JS.
+   Sem JavaScript, --p vale 1: a foto já aparece inteira. */
+.mergulho {
+    position: relative;
+    height: 260vh;
+    background: var(--papel);
+}
+
+.mergulho-tela {
+    --q: clamp(0, calc(var(--p, 1) / 0.7), 1);
+    --r: clamp(0, calc((var(--p, 1) - 0.72) / 0.2), 1);
+
+    /* O recorte do arco: quanto sobra em cima (--t), dos lados (--s),
+       embaixo (--b), e o raio do topo. Com --q = 1, tudo vira 0. */
+    --t: calc((1 - var(--q)) * 17vh);
+    --s: calc((1 - var(--q)) * 36vw);
+    --b: calc((1 - var(--q)) * 13vh);
+    --raio: calc((1 - var(--q)) * 50vw);
+
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    /* Fundo de cartaz antigo: raios de sol (repeating-conic-gradient) que
+       giram devagar com a rolagem, um escurecido nas bordas e o papel */
+    background:
+        var(--textura),
+        radial-gradient(ellipse at 50% 52%, transparent 35%, rgba(29, 26, 22, 0.16) 100%),
+        repeating-conic-gradient(
+            from calc(var(--p, 0) * 90deg) at 50% 52%,
+            var(--papel) 0deg 7.5deg,
+            var(--papel-escuro) 7.5deg 15deg
+        );
+}
+
+/* Todas as camadas usam o mesmo arco; --e "engorda" o recorte.
+   Raios grandes demais (50vw) o navegador reduz até virarem um
+   semicírculo perfeito: é isso que desenha o topo do arco. */
+.mergulho-camada {
+    --e: 0px;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: inset(
+        calc(var(--t) - var(--e))
+        calc(var(--s) - var(--e))
+        calc(var(--b) - var(--e))
+        round calc(var(--raio) + var(--e)) calc(var(--raio) + var(--e)) 0 0
+    );
+}
+
+.mergulho-sombra {               /* a sombra "deslocada" do resto do site */
+    --e: 11px;
+    background: var(--tinta);
+    translate: calc((1 - var(--q)) * 14px) calc((1 - var(--q)) * 14px);
+}
+
+.mergulho-aro {                  /* aro de tinta */
+    --e: 11px;
+    background: var(--tinta);
+}
+
+.mergulho-borda {                /* borda de papel, como passe-partout */
+    --e: 7px;
+    background: var(--papel-claro);
+}
+
+.mergulho-foto {
+    background: var(--tinta);
+}
+
+/* Enquadramento: com o arco fechado, a foto anda para o lado (--desvio)
+   para o rosto ficar dentro do arco; ao abrir, ela volta ao centro. */
+.mergulho-foto img {
+    --desvio: -30vw;
+    --zoom: 1.15;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+    translate: calc((1 - var(--q)) * var(--desvio)) 0;
+    scale: calc(var(--zoom) - var(--q) * (var(--zoom) - 1));   /* começa com zoom e "assenta" */
+    filter: sepia(0.35) saturate(0.85) contrast(1.05) brightness(calc(1 - var(--r) * 0.4));
+}
+
+/* ---------- A porta: vidro escuro com letreiro dourado ----------
+   --abre: 0 a 1 no começo da rolagem (as folhas se abrem antes do arco crescer).
+   Cada folha cobre a porta toda, mas o clip-path mostra só a sua metade;
+   o letreiro existe nas duas, então parece um só até a porta abrir. */
+.mergulho-porta {
+    --abre: clamp(0, calc(var(--q) / 0.45), 1);
+    z-index: 2;
+}
+
+.porta-folha {
+    position: absolute;
+    inset: 0;
+    background:
+        var(--textura),
+        /* reflexo do vidro: duas faixas claras em diagonal */
+        linear-gradient(115deg,
+            transparent 0 38%, rgba(255, 255, 255, 0.05) 38% 46%,
+            transparent 46% 49%, rgba(255, 255, 255, 0.035) 49% 52%,
+            transparent 52%),
+        var(--tinta);
+}
+
+.porta-esquerda {
+    clip-path: inset(0 50% 0 0);
+    translate: calc(var(--abre) * -42vw) 0;
+}
+
+.porta-direita {
+    clip-path: inset(0 0 0 50%);
+    translate: calc(var(--abre) * 42vw) 0;
+}
+
+/* A junta entre as folhas (::after) e os puxadores dourados (::before) */
+.porta-folha::after,
+.porta-folha::before {
+    content: '';
+    position: absolute;
+    background: var(--mostarda-escura);
+}
+
+.porta-folha::after {
+    top: 0;
+    bottom: 0;
+    width: 3px;
+}
+
+.porta-esquerda::after { left: calc(50% - 3px); }
+.porta-direita::after  { left: 50%; }
+
+.porta-folha::before {
+    /* na parte de baixo da porta, abaixo do letreiro: 15% da altura acima do fim do arco */
+    top: calc(100vh - var(--b) - (100vh - var(--t) - var(--b)) * 0.15 - 56px);
+    width: 7px;
+    height: 56px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #b97d16, #f7d27a, #b97d16);
+}
+
+.porta-esquerda::before { left: calc(50% - 22px); }
+.porta-direita::before  { left: calc(50% + 15px); }
+
+/* Friso dourado por dentro do arco, acompanhando a forma dele */
+.porta-friso {
+    position: absolute;
+    top: calc(var(--t) + 16px);
+    left: calc(var(--s) + 16px);
+    right: calc(var(--s) + 16px);
+    bottom: calc(var(--b) + 16px);
+    border: 2px solid var(--mostarda-escura);
+    border-bottom: 0;
+    border-radius: 50vw 50vw 0 0;
+    opacity: 0.8;
+}
+
+/* O letreiro fica no meio do arco: (topo + fundo) / 2 */
+.porta-letreiro {
+    position: absolute;
+    left: 50%;
+    top: calc((var(--t) + 100vh - var(--b)) / 2);
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.porta-letreiro .icone-navalha {
+    width: clamp(90px, 9vw, 150px);
+    height: clamp(38px, 3.8vw, 62px);
+    margin-bottom: 0.6rem;
+    background: linear-gradient(180deg, #f7d27a, var(--mostarda-escura));
+}
+
+.porta-italico {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+    color: var(--papel-escuro);
+}
+
+/* Douração: o texto é "pintado" com um degradê de ouro (background-clip: text),
+   e uma faixa de brilho passa por ele de tempos em tempos */
+.porta-nome {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    margin-right: -0.12em;      /* compensa o espaço depois da última letra */
+    text-transform: uppercase;
+    color: var(--mostarda);
+    background:
+        linear-gradient(105deg, transparent 40%, rgba(255, 250, 230, 0.9) 50%, transparent 60%) no-repeat,
+        linear-gradient(180deg, #fbe3a1 0%, #f2b544 45%, #c9871a 100%);
+    background-size: 250% 100%, 100% 100%;
+    background-position: 150% 0, 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5));
+    animation: dourado-brilhar 4s ease-in-out 1s infinite;
+}
+
+@keyframes dourado-brilhar {
+    0%, 55% { background-position: 150% 0, 0 0; }
+    100%    { background-position: -60% 0, 0 0; }
+}
+
+.porta-linha {
+    width: 70%;
+    height: 5px;
+    margin: 0.4rem 0;
+    border-top: 2px solid var(--mostarda-escura);
+    border-bottom: 1px solid var(--mostarda-escura);
+}
+
+.porta-detalhe {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(0.7rem, 0.85vw, 0.9rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--papel-escuro);
+}
+
+/* "A cadeira" em Oswald e "é sua." em itálico: o mesmo par do topo do site */
+.mergulho-palavra {
+    position: absolute;
+    top: 50%;
+    z-index: 0;
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--tinta);
+}
+
+.mergulho-esquerda {
+    right: calc(50% + 16vw);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 6.8vw, 6.8rem);
+    text-transform: uppercase;
+    translate: calc(var(--q) * -40vw) -50%;
+}
+
+.mergulho-direita {
+    left: calc(50% + 16vw);
+    font-size: clamp(2.8rem, 8vw, 8rem);
+    translate: calc(var(--q) * 40vw) -55%;
+}
+
+/* O selo preso no canto do arco: sai girando quando a porta abre */
+.mergulho .mergulho-selo {
+    top: calc(17vh - 52px);
+    left: calc(50% + 14vw - 52px);
+    z-index: 4;
+    width: 120px;
+    height: 120px;
+    opacity: calc(1 - var(--q) * 3);
+    rotate: calc(var(--q) * 120deg);
+    scale: calc(1 + var(--q) * 0.6);
+}
+
+.mergulho-dica {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3.5vh;
+    z-index: 4;
+    margin: 0;
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--tinta-suave);
+    opacity: calc(1 - var(--q) * 5);
+}
+
+.mergulho-dica span {
+    display: inline-block;
+    animation: dica-quicar 1.4s ease-in-out infinite;
+}
+
+@keyframes dica-quicar {
+    50% { translate: 0 6px; }
+}
+
+.mergulho-legenda {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding: 0 max(1.25rem, calc(50vw - 500px)) 3rem;
+    color: var(--papel);
+    opacity: var(--r);
+    translate: 0 calc((1 - var(--r)) * 40px);
+}
+
+.mergulho-legenda .italico {
+    font-size: 1.3rem;
+    color: var(--mostarda);
+}
+
+.mergulho-legenda .titulo {
+    margin: 0.1rem 0 0.75rem;
+    font-size: clamp(3.5rem, 12vw, 10rem);
+}
+
+.mergulho-legenda .credito {
+    font-size: 0.78rem;
+    color: #cfc4ad;
+}
+
+.mergulho-legenda a {
+    color: var(--papel);
+}
+
+/* ---------- Vitrine: galeria que anda para o lado ---------- */
+.vitrine {
+    margin-bottom: 5rem;
+    background: var(--tinta);
+    color: var(--papel);
+    border-top: 4px solid var(--mostarda);
+    border-bottom: 4px solid var(--mostarda);
+}
+
+.vitrine-tela {
+    padding: 4rem 0;
+    overflow: hidden;
+}
+
+/* .vitrine-ativa: o rolagem.js liga quando a tela é larga */
+.vitrine-ativa .vitrine-tela {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+}
+
+.vitrine-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.vitrine-topo .italico {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 1.2rem;
+    color: var(--mostarda);
+}
+
+.vitrine-contador {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--papel-escuro);
+    font-variant-numeric: tabular-nums;
+}
+
+.vitrine-contador span {
+    font-size: 3.2rem;
+    color: var(--mostarda);
+}
+
+.vitrine-trilho {
+    display: flex;
+    align-items: flex-start;
+    gap: 3vw;
+    width: max-content;
+    padding: 0 max(1.25rem, calc(50vw - 500px));
+}
+
+/* --p (0 a 1) × --distancia (quanto o trilho passa da tela) = quanto andar */
+.vitrine-ativa .vitrine-trilho {
+    translate: calc(var(--p, 0) * var(--distancia, 0px) * -1) 0;
+}
+
+.vitrine-quadro {
+    flex: none;
+    width: min(32vw, 440px, 42vh);
+    margin: 0;
+    transform: skewX(var(--inclinacao, 0deg));   /* deita com a velocidade */
+}
+
+.vitrine-quadro:nth-child(even) {
+    margin-top: 2.25rem;        /* sobe e desce: ritmo de varal */
+}
+
+.vitrine-foto {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 2px solid var(--papel);
+    box-shadow: 8px 8px 0 var(--mostarda);
+}
+
+.vitrine-foto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: 1.12;
+    filter: sepia(0.4) saturate(0.85) contrast(1.05);
+    transition: filter 0.4s, scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.vitrine-quadro:hover .vitrine-foto img {
+    filter: none;
+    scale: 1.02;
+}
+
+.vitrine-quadro figcaption {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 1rem;
+}
+
+.vitrine-numero {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--mostarda);
+}
+
+.vitrine-quadro .titulo {
+    font-size: 1.4rem;
+}
+
+.vitrine-quadro .credito {
+    font-size: 0.75rem;
+    color: #9b917f;
+}
+
+.vitrine-quadro .credito a {
+    color: #b9ae99;
+}
+
+/* O fim do trilho: um selo redondo "Agende o seu" */
+.vitrine-fim {
+    flex: none;
+    align-self: center;
+    display: grid;
+    place-content: center;
+    gap: 0.2rem;
+    width: min(26vw, 340px);
+    aspect-ratio: 1;
+    border: 2px solid var(--papel);
+    border-radius: 50%;
+    background: var(--mostarda) var(--textura);
+    color: var(--tinta);
+    text-align: center;
+    text-decoration: none;
+    transition: scale 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s;
+}
+
+.vitrine-fim:hover {
+    scale: 1.06;
+    background-color: var(--papel);
+    color: var(--tinta);
+}
+
+.vitrine-fim .italico {
+    font-size: 1.2rem;
+}
+
+.vitrine-fim .titulo {
+    font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+}
+
+/* Sem a vitrine ativa (celular ou sem JavaScript): carrossel de arrastar */
+.vitrine:not(.vitrine-ativa) .vitrine-trilho {
+    width: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 1.25rem;
+}
+
+.vitrine:not(.vitrine-ativa) .vitrine-quadro,
+.vitrine:not(.vitrine-ativa) .vitrine-fim {
+    scroll-snap-align: center;
+}
+
+/* ---------- Títulos letra por letra (cinema.js) ----------
+   Cada palavra é uma "janela" (overflow: hidden); a letra começa
+   embaixo dela, meio torta, e sobe para o lugar. --l dá o atraso. */
+.palavra-mascara {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.12em 0.03em;     /* espaço para acentos e o Ç */
+    margin: -0.12em -0.03em;
+    white-space: nowrap;
+}
+
+.letras .letra {
+    display: inline-block;
+    translate: 0 115%;
+    rotate: 8deg;
+    transition:
+        translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+        rotate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--l, 0) * 22ms);
+}
+
+.letras.letras-visiveis .letra {
+    translate: 0 0;
+    rotate: 0deg;
+}
+
+/* ---------- Cursor próprio (cinema.js, só com mouse) ----------
+   Ponto de tinta com aro de papel: aparece em qualquer fundo do site
+   (papel, mostarda ou tinta) sem sair da paleta. */
+.cursor-ativo:not(:has(.modal[open])),
+.cursor-ativo:not(:has(.modal[open])) * {
+    cursor: none !important;    /* esconde a setinha; com o modal aberto ela volta */
+}
+
+.cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;      /* o centro da bolinha fica na ponta do mouse */
+    border: 2px solid var(--papel);
+    border-radius: 50%;
+    background: var(--tinta);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        height 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        margin 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+        background 0.3s,
+        opacity 0.3s,
+        scale 0.15s;
+}
+
+html:has(.modal[open]) .cursor {
+    display: none;
+}
+
+.cursor.visivel {
+    opacity: 1;
+}
+
+/* Sobre algo clicável: vira um aro mostarda (vazado), contornado de tinta */
+.cursor.sobre {
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
+    background: transparent;
+    border: 3px solid var(--mostarda);
+    box-shadow: 0 0 0 1px var(--tinta), inset 0 0 0 1px var(--tinta);
+}
+
+.cursor.com-texto {
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    background: var(--mostarda);
+    border: 2px solid var(--tinta);
+    box-shadow: 3px 3px 0 var(--tinta);
+}
+
+.cursor.apertado {
+    scale: 0.8;
+}
+
+.cursor-texto {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinta);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.cursor.com-texto .cursor-texto {
+    opacity: 1;
+}
+
+/* ---------- Botões magnéticos ----------
+   Mais específico que ".js .revelar" para o translate voltar suave
+   quando o mouse sai (o JS só muda o valor). */
+.js .botao[data-magnetico] {
+    transition:
+        translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+        opacity 0.7s ease,
+        transform 0.1s,
+        box-shadow 0.1s,
+        background 0.15s;
+}
+
+/* ---------- Transição entre páginas (View Transitions) ----------
+   Recurso novo do navegador: ao clicar num link do próprio site, a
+   página antiga encolhe e a nova sobe por cima, como uma cortina.
+   Navegador que não conhece isso só troca de página normalmente. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: pagina-sair 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: pagina-entrar 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes pagina-sair {
+    to { scale: 0.94; opacity: 0.5; }
+}
+
+@keyframes pagina-entrar {
+    from { clip-path: inset(100% 0 0 0); }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+    /* No celular o arco é mais largo, e as palavras ficam em cima e embaixo dele */
+    .mergulho-tela {
+        --t: calc((1 - var(--q)) * 23vh);
+        --s: calc((1 - var(--q)) * 15vw);
+        --b: calc((1 - var(--q)) * 21vh);
+    }
+
+    /* Tela em pé: a foto já sobra dos lados, então basta mirar no rosto */
+    .mergulho-foto img {
+        --desvio: 0px;
+        --zoom: 1.1;
+        object-position: 84% 45%;
+    }
+
+    .mergulho-esquerda,
+    .mergulho-direita {
+        left: 50%;
+        right: auto;
+    }
+
+    .mergulho-esquerda {
+        top: 13vh;
+        font-size: 2.6rem;
+        translate: -50% calc(var(--q) * -30vh);
+    }
+
+    .mergulho-direita {
+        top: auto;
+        bottom: 9vh;
+        font-size: 3.2rem;
+        translate: -50% calc(var(--q) * 30vh);
+    }
+
+    .mergulho .mergulho-selo {
+        top: calc(23vh - 40px);
+        left: auto;
+        right: calc(15vw - 34px);
+        width: 84px;
+        height: 84px;
+    }
+
+    .mergulho .mergulho-selo .icone-navalha {
+        width: 40px;
+        height: 18px;
+    }
+
+    .mergulho-dica {
+        display: none;          /* no celular o "é sua." já ocupa esse lugar */
+    }
+
+    .vitrine-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .vitrine-quadro {
+        width: 76vw;
+    }
+
+    .vitrine-quadro:nth-child(even) {
+        margin-top: 0;
+    }
+
+    .vitrine-fim {
+        width: 60vw;
+    }
+}
+
+/* ---------- Menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .mergulho {
+        height: auto;
+    }
+
+    .mergulho-tela {
+        position: relative;
+    }
+
+    .mergulho-dica span,
+    .porta-nome {
+        animation: none;
+    }
+
+    .vitrine-quadro {
+        transform: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
         animation: none;
     }
 }

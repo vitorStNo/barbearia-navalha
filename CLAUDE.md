@@ -37,7 +37,11 @@ Quando o Vitor disser **"e ai alita"** (começar o dia):
 - Fase 3 concluída.
 - 14/12/2026: adiantada boa parte da tarefa 14 (visual vintage, galeria com modal, animações e novidades na página inicial; detalhes na própria tarefa 14). Imagens só com licença livre, créditos em agenda/static/agenda/img/CREDITOS.md e agenda/galeria.py.
 - Lição do dia: models.py importa barbearia.py, e horarios.py importa models.py. Por isso barbearia.py importa horarios dentro da função contexto() (senão dá importação circular).
-- Próximo passo: tarefa 11 (testes com pytest). Bons candidatos: horarios_livres, status_funcionamento, proximo_horario_livre, o fluxo de agendar e o painel (login obrigatório, concluir/cancelar).
+- 16/12/2026: tarefa 11 concluída. 39 testes em agenda/tests/ (test_horarios, test_agendar, test_painel), rodar com `pytest`. O conftest.py congela o relógio na segunda 14/12/2026 às 8h (time-machine), e ajuda.py tem momento('14/12/2026 10:00'). Criados pytest.ini, requirements.txt e requirements-dev.txt. O agenda/tests.py vazio foi apagado.
+- 16/12/2026: página inicial no estilo Awwwards (escolha do Vitor: JS puro, sem bibliotecas). A gravura antiga saiu a pedido dele. Detalhes na tarefa 14. Depoimentos são fictícios, com aviso de "projeto de portfólio" embaixo.
+- Lição do dia: rolagem.js e cinema.js carregam com type="module", senão os dois `const reduzir` brigam no mesmo escopo global.
+- Lição do dia: ao acrescentar linha num arquivo sem quebra de linha no fim, ela gruda na anterior (aconteceu no .gitignore: virou "db.sqlite3.pytest_cache/" e o banco deixou de ser ignorado; já corrigido).
+- Próximo passo: o Vitor revisar a página inicial no navegador (abertura, porta "A cadeira é sua", vitrine, cursor) e depois seguir para a tarefa 12 (Docker), usando o requirements.txt.
 
 ## O que o sistema faz (versão 1)
 
@@ -85,7 +89,7 @@ Fase 3: o dono gerencia
 10. [x] Agenda do dia, com cancelar e concluir
 
 Fase 4: acabamento
-11. [ ] Testes com pytest
+11. [x] Testes com pytest
 12. [ ] Docker
 13. [ ] Colocar no ar
-14. [ ] Visual final e prints para o portfólio. Visual vintage já aplicado (escolha do Vitor): papel envelhecido, tinta preta e mostarda, gravuras antigas em agenda/static/agenda/img/ (créditos em CREDITOS.md e no rodapé), fontes Oswald, Playfair Display itálico e Inter. CSS em agenda/static/agenda/estilo.css. Página inicial com galeria de fotos (lista e créditos em agenda/galeria.py, JS em agenda/static/agenda/galeria.js, modal com <dialog>) e seção "À moda antiga" com a gravura. Animações (entrada do destaque, aparecer ao rolar em agenda/static/agenda/efeitos.js, faixa rolante, poste de barbeiro, selo giratório), status "Aberto agora" (horarios.status_funcionamento, via context processor), seção "Nossos barbeiros" com próximo horário livre (horarios.proximo_horario_livre), dúvidas frequentes e botão flutuante de WhatsApp. Faltam os prints.
+14. [ ] Visual final e prints para o portfólio. Visual vintage já aplicado (escolha do Vitor): papel envelhecido, tinta preta e mostarda, gravuras antigas em agenda/static/agenda/img/ (créditos em CREDITOS.md e no rodapé), fontes Oswald, Playfair Display itálico e Inter. CSS em agenda/static/agenda/estilo.css. Página inicial com galeria de fotos (lista e créditos em agenda/galeria.py, JS em agenda/static/agenda/galeria.js, modal com <dialog>). Rolagem e cinema (16/12): agenda/static/agenda/rolagem.js (mede cada seção e guarda o progresso em --p, de 0 a 1; o CSS desenha) e cinema.js (abertura, títulos letra por letra, cursor próprio, botões magnéticos); CSS nas seções 16 e 17 do estilo.css. Seções na ordem: abertura (1ª visita da sessão), destaque com parallax, mergulho "A cadeira é sua" (porta de vidro com letreiro dourado que abre e vira a foto em tela cheia; foto em alta galeria-4-grande.webp), passos, "À moda antiga" (navalha que gira + texto que pega tinta), ritual com coluna grudada, números que contam, vitrine horizontal "Os cortes da casa", barbeiros, preços, depoimentos, dúvidas e chamada final com letreiro. Barra de progresso de poste no topo e transição entre páginas (@view-transition). Tudo respeita "reduzir movimento". Animações (entrada do destaque, aparecer ao rolar em agenda/static/agenda/efeitos.js, faixa rolante, poste de barbeiro, selo giratório), status "Aberto agora" (horarios.status_funcionamento, via context processor), seção "Nossos barbeiros" com próximo horário livre (horarios.proximo_horario_livre), dúvidas frequentes e botão flutuante de WhatsApp. Faltam os prints.
