@@ -10,6 +10,7 @@ FECHAMENTO = time(19, 0)
 PASSO = timedelta(minutes=10)   # horários oferecidos andam de 10 em 10 min
 FOLGA = timedelta(minutes=10)   # intervalo depois de cada atendimento
 DIAS_A_FRENTE = 5
+CANCELAR_ATE = timedelta(hours=1)   # o cliente cancela pelo site até 1h antes
 DOMINGO = 6                     # em Python, segunda = 0 ... domingo = 6
 NOMES_DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 
@@ -98,6 +99,15 @@ def horarios_livres(barbeiro, servico, dia):
         inicio += PASSO
 
     return livres
+
+
+def pode_cancelar(agendamento, agora=None):
+    """True se o cliente ainda pode cancelar pelo link: não está encerrado
+    e falta mais de CANCELAR_ATE (1h) para o horário."""
+    agora = agora or timezone.now()
+    if agendamento.cancelado or agendamento.concluido:
+        return False
+    return agendamento.data_hora - CANCELAR_ATE > agora
 
 
 def proximo_horario_livre(barbeiro, servico):

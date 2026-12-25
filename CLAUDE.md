@@ -47,6 +47,8 @@ Quando o Vitor disser **"e ai alita"** (começar o dia):
 
 - Cliente vê serviços e preços, escolhe barbeiro, dia e horário livre, e agenda com nome e WhatsApp.
 - Dono entra com login e vê a agenda do dia, podendo cancelar ou marcar como concluído.
+- Dono marca clientes de balcão (/painel/novo/, WhatsApp opcional) e registra pausas pelo painel.
+- Cliente cancela sozinho pelo link secreto da confirmação (/cancelar/<codigo>/).
 - Fora do escopo por enquanto: pagamento, lembretes.
 
 ## Regras da barbearia
@@ -56,7 +58,8 @@ Quando o Vitor disser **"e ai alita"** (começar o dia):
 - Cada atendimento ocupa a duração do serviço + 10 minutos de folga.
 - O serviço precisa terminar até as 19h (a folga do último cliente não conta).
 - O cliente agenda de hoje até 5 dias à frente; horários que já passaram não aparecem.
-- Almoço não é fixo: cada barbeiro registra pausas no model Bloqueio, pelo admin.
+- Almoço não é fixo: cada barbeiro registra pausas no model Bloqueio, pelo painel (ou pelo admin). A pausa fica entre 9h e 19h; se já houver cliente no período, registra e avisa.
+- O cliente cancela pelo site até 1h antes (horarios.CANCELAR_ATE e pode_cancelar).
 - A lógica fica em agenda/horarios.py.
 
 ## Estrutura atual
@@ -65,9 +68,13 @@ Quando o Vitor disser **"e ai alita"** (começar o dia):
 - Models em agenda/models.py:
   - Barbeiro: nome, ativo
   - Servico: nome, preco (Decimal), duracao_minutos
-  - Agendamento: barbeiro (FK), servico (FK), cliente_nome, cliente_whatsapp, data_hora, concluido, cancelado, criado_em
+  - Agendamento: barbeiro (FK), servico (FK), cliente_nome, cliente_whatsapp (pode ser vazio: balcão), data_hora, concluido, cancelado, criado_em, codigo (UUID do link de cancelamento; migration 0003 escrita à mão)
   - Bloqueio: barbeiro (FK), inicio, fim, motivo (almoço, folga etc.)
 - Os quatro models estão registrados no admin. Superusuário "vitor" já criado.
+- Configuração por variáveis de ambiente: .env (fora do Git) com DJANGO_DEBUG=1 e DJANGO_SECRET_KEY; modelo em .env.exemplo. Sem .env, DEBUG fica desligado e a chave é obrigatória. Testes usam config/settings_teste.py (funcionam sem .env).
+- Produção: WhiteNoise (estáticos), gunicorn, Dockerfile + docker-compose.yml (modo produção, banco no volume "dados"), docker-entrypoint.sh (migrate + gunicorn). .gitattributes força LF nos .sh. Docker não está instalado no PC do Vitor (só no trabalho).
+- Páginas de erro em agenda/templates/404.html e 500.html. Favicon, apple-touch-icon e previa-link.jpg (Open Graph) em agenda/static/agenda/img/.
+- Prints do README em docs/prints/.
 - Repositório: github.com/vitorStNo/barbearia-navalha
 
 ## Lista de tarefas
@@ -90,6 +97,6 @@ Fase 3: o dono gerencia
 
 Fase 4: acabamento
 11. [x] Testes com pytest
-12. [ ] Docker
+12. [x] Docker (arquivos prontos e modo produção testado; falta o Vitor rodar `docker compose up --build` numa máquina com Docker)
 13. [ ] Colocar no ar
 14. [ ] Visual final e prints para o portfólio. Visual vintage já aplicado (escolha do Vitor): papel envelhecido, tinta preta e mostarda, gravuras antigas em agenda/static/agenda/img/ (créditos em CREDITOS.md e no rodapé), fontes Oswald, Playfair Display itálico e Inter. CSS em agenda/static/agenda/estilo.css. Página inicial com galeria de fotos (lista e créditos em agenda/galeria.py, JS em agenda/static/agenda/galeria.js, modal com <dialog>). Rolagem e cinema (16/12): agenda/static/agenda/rolagem.js (mede cada seção e guarda o progresso em --p, de 0 a 1; o CSS desenha) e cinema.js (abertura, títulos letra por letra, cursor próprio, botões magnéticos); CSS nas seções 16 e 17 do estilo.css. Seções na ordem: abertura (1ª visita da sessão), destaque com parallax, mergulho "A cadeira é sua" (porta de vidro com letreiro dourado que abre e vira a foto em tela cheia; foto em alta galeria-4-grande.webp), passos, "À moda antiga" (navalha que gira + texto que pega tinta), ritual com coluna grudada, números que contam, vitrine horizontal "Os cortes da casa", barbeiros, preços, depoimentos, dúvidas e chamada final com letreiro. Barra de progresso de poste no topo e transição entre páginas (@view-transition). Tudo respeita "reduzir movimento". Animações (entrada do destaque, aparecer ao rolar em agenda/static/agenda/efeitos.js, faixa rolante, poste de barbeiro, selo giratório), status "Aberto agora" (horarios.status_funcionamento, via context processor), seção "Nossos barbeiros" com próximo horário livre (horarios.proximo_horario_livre), dúvidas frequentes e botão flutuante de WhatsApp. Faltam os prints.

@@ -10,22 +10,67 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Lê o arquivo .env (se existir) e coloca cada linha nas variáveis de ambiente.
+# O .env fica fora do Git: é lá que moram os segredos. Modelo em .env.exemplo.
+# No Docker e no servidor, as variáveis vêm de fora e o .env nem precisa existir.
+load_dotenv(BASE_DIR / '.env')
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-qcq74p)*666e(rqi&5(z!lsmnk)npy-oxun+39jq%vblr+lnae'
+def _sim(nome, padrao='0'):
+    """Lê uma variável de ambiente de "sim ou não": 1, true, sim -> True."""
+    return os.environ.get(nome, padrao).strip().lower() in ('1', 'true', 'sim', 'yes')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+def _lista(nome):
+    """'a.com, b.com' -> ['a.com', 'b.com'] (vazio vira lista vazia)."""
+    return [item.strip() for item in os.environ.get(nome, '').split(',') if item.strip()]
+
+
+# Checklist de produção: https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+
+# DEBUG desligado é o padrão: se esquecerem de configurar, o site sobe no modo
+# seguro. No seu PC, o .env liga (DJANGO_DEBUG=1).
+DEBUG = _sim('DJANGO_DEBUG')
+
+# A chave assina sessões e links de troca de senha: quem tem ela consegue
+# forjar um login. Por isso não fica no código. Sem ela, só o modo DEBUG sobe.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Defina DJANGO_SECRET_KEY (veja o .env.exemplo).')
+    SECRET_KEY = 'chave-so-para-desenvolvimento-nunca-use-no-ar'
+
+# Endereços em que o site responde, ex.: navalha.onrender.com
+ALLOWED_HOSTS = _lista('DJANGO_ALLOWED_HOSTS') or (['localhost', '127.0.0.1'] if DEBUG else [])
+
+# Formulários enviados por HTTPS precisam do endereço completo aqui,
+# ex.: https://navalha.onrender.com
+CSRF_TRUSTED_ORIGINS = _lista('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# Com HTTPS (no ar), os cookies só viajam criptografados e o http vira https.
+# Fica desligado por padrão para o Docker funcionar no seu PC, em http://localhost.
+if _sim('DJANGO_HTTPS'):
+    # Os serviços de hospedagem recebem o HTTPS e repassam por http, avisando
+    # neste cabeçalho que o pedido original era seguro.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30   # navegador só usa https por 30 dias
+
+# O check --deploy sugere estender o HSTS aos subdomínios e à lista de "preload"
+# dos navegadores. Isso é para quem é dono do domínio inteiro; num endereço como
+# navalha.onrender.com o domínio é do serviço de hospedagem, então não se aplica.
+SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
 
 
 # Application definition
@@ -42,6 +87,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # WhiteNoise serve o CSS, o JS e as imagens quando DEBUG está desligado
+    # (o runserver só faz isso no modo DEBUG). Fica logo depois do Security.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -74,10 +122,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# O caminho do banco pode vir de fora: no Docker ele fica numa pasta
+# separada (um "volume"), para não sumir quando o container é recriado.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -110,8 +160,9 @@ LOGOUT_REDIRECT_URL = 'agenda:inicio'   # depois de sair
 
 # Dados da barbearia (usados no rodapé e nos botões de WhatsApp)
 # WhatsApp: só números, com DDD e sem o +55 (o link acrescenta).
+# Pode trocar pelo .env (BARBEARIA_WHATSAPP), ex.: um número diferente no ar.
 
-BARBEARIA_WHATSAPP = '11932830215'
+BARBEARIA_WHATSAPP = os.environ.get('BARBEARIA_WHATSAPP', '11932830215')
 BARBEARIA_ENDERECO = 'Rua das Navalhas, 123 - Centro, São Paulo - SP'
 BARBEARIA_HORARIO = 'Seg a Sáb, das 9h às 19h'
 
@@ -133,12 +184,28 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Onde o `collectstatic` junta todos os arquivos estáticos para o WhiteNoise servir
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Com DEBUG desligado, o WhiteNoise compacta os arquivos e põe um "código" no
+# nome (estilo.a1b2c3.css). Mudou o arquivo, muda o nome: o navegador nunca
+# fica com a versão velha no cache. No DEBUG, fica o armazenamento normal.
+if not DEBUG:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# O site não manda e-mail. No DEBUG, se algum dia mandar, ele aparece no
+# terminal (console). No ar fica o padrão do Django (SMTP), que só seria usado
+# depois de configurar um servidor de e-mail.
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }

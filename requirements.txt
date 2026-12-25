@@ -1,2 +1,9 @@
 Django==6.1.3
 tzdata==2026.6
+# Lê o arquivo .env com as configurações secretas
+python-dotenv==1.2.4
+# Serve CSS, JS e imagens com DEBUG desligado
+whitenoise==6.12.0
+# Servidor de produção (usado no Docker; não roda no Windows, só no Linux)
+gunicorn==27.0.1
+packaging==26.4

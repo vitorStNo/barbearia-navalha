@@ -10,13 +10,19 @@
             <h2>{{ dia|date:"l, d/m/Y" }}</h2>
         </div>
 
+        {# Endereço completo ({% url %}), e não só "?dia=": quando a pausa volta com erro, #}
+        {# a página está em /painel/pausa/nova/, e um link relativo iria para lá. #}
         <nav class="navegacao-dias">
-            <a class="botao botao-contorno botao-pequeno" href="?dia={{ dia_anterior|date:'Y-m-d' }}">&larr; Anterior</a>
+            <a class="botao botao-contorno botao-pequeno" href="{% url 'agenda:painel' %}?dia={{ dia_anterior|date:'Y-m-d' }}">&larr; Anterior</a>
             {% if dia != hoje %}
                 <a class="botao botao-contorno botao-pequeno" href="{% url 'agenda:painel' %}">Hoje</a>
             {% endif %}
-            <a class="botao botao-contorno botao-pequeno" href="?dia={{ proximo_dia|date:'Y-m-d' }}">Próximo &rarr;</a>
+            <a class="botao botao-contorno botao-pequeno" href="{% url 'agenda:painel' %}?dia={{ proximo_dia|date:'Y-m-d' }}">Próximo &rarr;</a>
         </nav>
+    </div>
+
+    <div class="painel-acoes">
+        <a class="botao botao-mostarda botao-pequeno" href="{% url 'agenda:novo_agendamento' %}?dia={{ dia|date:'Y-m-d' }}">+ Agendamento de balcão</a>
     </div>
 
     <div class="resumo">
@@ -50,7 +56,11 @@
                             <td class="horario">{{ ag.data_hora|time:"H:i" }}–{{ ag.fim|time:"H:i" }}</td>
                             <td>{{ ag.cliente_nome }}</td>
                             <td>
-                                <a href="{{ ag.whatsapp_link }}" target="_blank" rel="noopener">{{ ag.whatsapp_formatado }}</a>
+                                {% if ag.whatsapp_link %}
+                                    <a href="{{ ag.whatsapp_link }}" target="_blank" rel="noopener">{{ ag.whatsapp_formatado }}</a>
+                                {% else %}
+                                    <span class="suave">—</span>{# balcão sem número #}
+                                {% endif %}
                             </td>
                             <td>{{ ag.servico }}</td>
                             <td>{{ ag.barbeiro }}</td>
@@ -88,6 +98,38 @@
             <p class="italico">Nenhum agendamento nesse dia.</p>
         </div>
     {% endif %}
+
+    {# Pausas do dia (almoço, médico...). Viram Bloqueio: somem horários para o cliente. #}
+    <section class="cartao pausas">
+        <h3><span class="italico suave">Pausas</span> do dia</h3>
+        {% if pausas %}
+            <ul class="lista-pausas">
+                {% for pausa in pausas %}
+                    <li>
+                        <span class="horario">{{ pausa.inicio|time:"H:i" }}–{{ pausa.fim|time:"H:i" }}</span>
+                        <span><strong>{{ pausa.barbeiro }}</strong>{% if pausa.motivo %} · {{ pausa.motivo }}{% endif %}</span>
+                        <form method="post" action="{% url 'agenda:remover_pausa' pausa.pk %}"
+                              onsubmit="return confirm('Remover a pausa de {{ pausa.barbeiro|escapejs }}?')">
+                            {% csrf_token %}
+                            <button type="submit" class="botao-pequeno botao-contorno">Remover</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="suave">Nenhuma pausa nesse dia.</p>
+        {% endif %}
+
+        {# <details>: o formulário fica escondido até clicar no "Registrar pausa" #}
+        <details class="nova-pausa"{% if pausa_aberta %} open{% endif %}>
+            <summary class="botao botao-contorno botao-pequeno">+ Registrar pausa</summary>
+            <form method="post" action="{% url 'agenda:nova_pausa' %}" class="form-pausa">
+                {% csrf_token %}
+                {{ pausa_form.as_div }}
+                <div><button type="submit" class="botao-pequeno">Salvar pausa</button></div>
+            </form>
+        </details>
+    </section>
 
     {# Sair é POST (com csrf_token), não um link: assim outro site não consegue te deslogar. #}
     <form method="post" action="{% url 'agenda:sair' %}" class="sair">

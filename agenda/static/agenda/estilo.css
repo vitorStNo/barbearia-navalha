@@ -2272,19 +2272,41 @@ tr.encerrado td {
 }
 
 /* ---------- Mergulho: a "porta" em arco que se abre até a tela toda ----------
-   --q: 0 a 1 nos primeiros 70% da rolagem (o arco cresce)
+   A porta abre sozinha, por tempo, quando aparece na tela (cinema.js troca
+   .porta-fechada por .porta-aberta). Quem anima é --abertura, de 0 a 1:
+   @property diz ao navegador que ela é um número, e só assim o CSS consegue
+   fazer transition nela (variável comum pula direto para o valor final).
+   --p: 0 a 1 durante a animação (o nome antigo, de quando era pela rolagem)
+   --q: 0 a 1 nos primeiros 70% (o arco cresce)
    --r: 0 a 1 no fim (a legenda "Bem-vindo." aparece)
    clamp(0, x, 1) prende o número entre 0 e 1, igual ao limitar() do JS.
-   Sem JavaScript, --p vale 1: a foto já aparece inteira. */
+   Sem JavaScript, --abertura vale 1: a foto já aparece inteira. */
+@property --abertura {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 1;
+}
+
 .mergulho {
     position: relative;
-    height: 260vh;
     background: var(--papel);
 }
 
+.mergulho.porta-fechada .mergulho-tela {
+    --abertura: 0;
+}
+
+/* A transition fica aqui (e não na .mergulho-tela) para animar só na
+   abertura: fechar no carregamento da página acontece na hora, sem ninguém ver */
+.mergulho.porta-aberta .mergulho-tela {
+    --abertura: 1;
+    transition: --abertura 3.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
 .mergulho-tela {
-    --q: clamp(0, calc(var(--p, 1) / 0.7), 1);
-    --r: clamp(0, calc((var(--p, 1) - 0.72) / 0.2), 1);
+    --p: var(--abertura);
+    --q: clamp(0, calc(var(--p) / 0.7), 1);
+    --r: clamp(0, calc((var(--p) - 0.72) / 0.2), 1);
 
     /* O recorte do arco: quanto sobra em cima (--t), dos lados (--s),
        embaixo (--b), e o raio do topo. Com --q = 1, tudo vira 0. */
@@ -2293,17 +2315,16 @@ tr.encerrado td {
     --b: calc((1 - var(--q)) * 13vh);
     --raio: calc((1 - var(--q)) * 50vw);
 
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100vh;
     overflow: hidden;
     /* Fundo de cartaz antigo: raios de sol (repeating-conic-gradient) que
-       giram devagar com a rolagem, um escurecido nas bordas e o papel */
+       giram devagar enquanto a porta abre, um escurecido nas bordas e o papel */
     background:
         var(--textura),
         radial-gradient(ellipse at 50% 52%, transparent 35%, rgba(29, 26, 22, 0.16) 100%),
         repeating-conic-gradient(
-            from calc(var(--p, 0) * 90deg) at 50% 52%,
+            from calc(var(--p) * 90deg) at 50% 52%,
             var(--papel) 0deg 7.5deg,
             var(--papel-escuro) 7.5deg 15deg
         );
@@ -2361,7 +2382,7 @@ tr.encerrado td {
 }
 
 /* ---------- A porta: vidro escuro com letreiro dourado ----------
-   --abre: 0 a 1 no começo da rolagem (as folhas se abrem antes do arco crescer).
+   --abre: 0 a 1 no começo da animação (as folhas se abrem antes do arco crescer).
    Cada folha cobre a porta toda, mas o clip-path mostra só a sua metade;
    o letreiro existe nas duas, então parece um só até a porta abrir. */
 .mergulho-porta {
@@ -2542,28 +2563,6 @@ tr.encerrado td {
     opacity: calc(1 - var(--q) * 3);
     rotate: calc(var(--q) * 120deg);
     scale: calc(1 + var(--q) * 0.6);
-}
-
-.mergulho-dica {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 3.5vh;
-    z-index: 4;
-    margin: 0;
-    text-align: center;
-    font-size: 1.1rem;
-    color: var(--tinta-suave);
-    opacity: calc(1 - var(--q) * 5);
-}
-
-.mergulho-dica span {
-    display: inline-block;
-    animation: dica-quicar 1.4s ease-in-out infinite;
-}
-
-@keyframes dica-quicar {
-    50% { translate: 0 6px; }
 }
 
 .mergulho-legenda {
@@ -2956,10 +2955,6 @@ html:has(.modal[open]) .cursor {
         height: 18px;
     }
 
-    .mergulho-dica {
-        display: none;          /* no celular o "é sua." já ocupa esse lugar */
-    }
-
     .vitrine-topo {
         align-items: flex-start;
         flex-direction: column;
@@ -2980,15 +2975,6 @@ html:has(.modal[open]) .cursor {
 
 /* ---------- Menos movimento ---------- */
 @media (prefers-reduced-motion: reduce) {
-    .mergulho {
-        height: auto;
-    }
-
-    .mergulho-tela {
-        position: relative;
-    }
-
-    .mergulho-dica span,
     .porta-nome {
         animation: none;
     }
@@ -3001,4 +2987,137 @@ html:has(.modal[open]) .cursor {
     ::view-transition-new(root) {
         animation: none;
     }
+}
+
+/* =========================================================
+   18. Selo "Imagem de exemplo"
+   As fotos são do Wikimedia Commons (CC0) e não mostram a
+   barbearia de verdade: o selo deixa isso claro em cada uma.
+   ========================================================= */
+.selo-exemplo {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    z-index: 3;                 /* acima do granulado da galeria (z-index 2) */
+    padding: 0.15rem 0.55rem;
+    border: 2px solid var(--mostarda);
+    background: rgb(29 26 22 / 0.82);  /* a cor --tinta, um pouco transparente */
+    color: var(--mostarda);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    transform: rotate(-3deg);   /* torto, como um carimbo */
+    pointer-events: none;       /* não atrapalha o clique na foto */
+}
+
+.vitrine-foto {
+    position: relative;         /* para o selo ficar preso no canto da foto */
+}
+
+.vitrine-foto .selo-exemplo {
+    top: 14px;
+    left: 14px;
+}
+
+.modal-foto .selo-exemplo {
+    top: 14px;
+    left: 14px;
+}
+
+/* No "A cadeira é sua" o selo fica junto da legenda, fora do arco da foto */
+.mergulho-legenda .selo-exemplo {
+    position: static;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+}
+
+/* =========================================================
+   19. Painel (balcão e pausas), cancelamento e páginas de erro
+   ========================================================= */
+.painel-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin: -1rem 0 1.5rem;
+}
+
+/* Pausas do dia: uma linha por pausa, com o botão de remover no fim */
+.lista-pausas {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.lista-pausas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--tinta-suave);
+}
+
+.lista-pausas .horario {
+    font-family: 'Oswald', sans-serif;
+    min-width: 7.5rem;
+}
+
+.lista-pausas form {
+    margin-left: auto;          /* empurra o "Remover" para a direita */
+}
+
+/* <details>: o "summary" vira o botão, sem a setinha padrão do navegador */
+.nova-pausa summary {
+    display: inline-block;
+    list-style: none;
+    cursor: pointer;
+}
+
+.nova-pausa summary::-webkit-details-marker {
+    display: none;
+}
+
+.nova-pausa[open] summary {
+    margin-bottom: 1rem;
+}
+
+.form-pausa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.form-pausa > div {
+    margin-bottom: 0;
+}
+
+/* Erro geral do formulário (ex.: "o fim precisa ser depois do início") ocupa a linha toda */
+.form-pausa > .errorlist {
+    grid-column: 1 / -1;
+}
+
+/* Link de cancelamento na confirmação: quebra a linha, porque o endereço é comprido */
+.link-cancelar {
+    margin: 1.5rem 0 1rem;
+    padding: 1rem;
+    border: 2px dashed var(--mostarda-escura);
+    background: var(--papel);
+}
+
+.link-cancelar a {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.erro-pagina {
+    margin-bottom: 3rem;
+}
+
+/* Na galeria do topo, o canto de cima é do selo giratório da casa,
+   e o de baixo à direita é do "Ampliar": o selo de exemplo vai para baixo à esquerda */
+.galeria-moldura .selo-exemplo {
+    top: auto;
+    bottom: 22px;
 }

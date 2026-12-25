@@ -1,0 +1,3 @@
+# Scripts que rodam no Linux (Docker) precisam de quebra de linha LF, nunca CRLF do Windows
+*.sh text eol=lf
+Dockerfile text eol=lf

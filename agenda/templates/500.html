@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+{# Erro no servidor. Esta página é de propósito simples e não usa o base.html: #}
+{# quando algo quebra, o Django a mostra sem o "contexto" (sem o rodapé, sem o #}
+{# status de aberto/fechado), e qualquer coisa a mais poderia quebrar de novo. #}
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Algo deu errado | Barbearia Navalha</title>
+    <link rel="icon" href="{% static 'agenda/img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'agenda/estilo.css' %}">
+</head>
+<body>
+    <main class="container conteudo">
+        <section class="cartao comprovante erro-pagina">
+            <img class="icone" src="{% static 'agenda/img/navalha.webp' %}" alt="">
+            <span class="italico suave">Erro 500</span>
+            <h2>A navalha escorregou</h2>
+            <p>Deu um problema do nosso lado. Tente de novo em alguns minutos.</p>
+            <div class="acoes">
+                <a class="botao" href="/">Voltar para o início</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

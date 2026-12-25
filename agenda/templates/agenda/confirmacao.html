@@ -35,8 +35,16 @@
         </dl>
 
         <p class="italico">Chegue com 5 minutos de antecedência.</p>
+        {# O link de cancelamento tem um código secreto: só quem tem o link consegue usar #}
+        <div class="link-cancelar">
+            <p class="suave">
+                Imprevisto? Dá para cancelar sozinho, até {{ horas_cancelar }}h antes, por este link.
+                Guarde ou mande para você mesmo:
+            </p>
+            <a href="{{ link_cancelar }}">{{ link_cancelar }}</a>
+        </div>
         <p class="suave">
-            Precisa cancelar ou remarcar?
+            Prefere remarcar conversando?
             <a href="{{ link_remarcar }}" target="_blank" rel="noopener">Fale com a gente pelo WhatsApp</a>
         </p>
 

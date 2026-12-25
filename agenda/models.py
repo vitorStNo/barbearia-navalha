@@ -1,3 +1,4 @@
+import uuid
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
@@ -26,11 +27,16 @@ class Agendamento(models.Model):
     barbeiro = models.ForeignKey(Barbeiro, on_delete=models.PROTECT)
     servico = models.ForeignKey(Servico, on_delete=models.PROTECT)
     cliente_nome = models.CharField(max_length=100)
-    cliente_whatsapp = models.CharField(max_length=20)
+    # Pode ficar vazio: cliente de balcão (marcado pelo dono) às vezes não passa o número.
+    # Pelo site, o formulário continua exigindo.
+    cliente_whatsapp = models.CharField(max_length=20, blank=True)
     data_hora = models.DateTimeField()
     concluido = models.BooleanField(default=False)
     cancelado = models.BooleanField(default=False)
     criado_em = models.DateTimeField(auto_now_add=True)
+    # Código secreto do link de cancelamento (/cancelar/<codigo>/). UUID = 32 letras e
+    # números aleatórios: impossível de adivinhar, ao contrário do id (1, 2, 3...).
+    codigo = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     def __str__(self):
         return f"{self.cliente_nome} - {timezone.localtime(self.data_hora):%d/%m %H:%M}"
@@ -47,7 +53,12 @@ class Agendamento(models.Model):
 
     @property
     def whatsapp_link(self):
-        """Link para o dono chamar o cliente no WhatsApp."""
+        """Link para o dono chamar o cliente no WhatsApp ('' se não tem número).
+
+        Sem o if, link_whatsapp() cairia no número da própria barbearia.
+        """
+        if not self.cliente_whatsapp:
+            return ''
         return link_whatsapp(numero=self.cliente_whatsapp)
 
 

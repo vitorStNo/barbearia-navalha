@@ -1,11 +1,11 @@
-"""Formulários da tela de agendamento."""
+"""Formulários da tela de agendamento e do painel do dono."""
 import re
-from datetime import date
+from datetime import date, datetime
 
 from django import forms
 from django.utils import timezone
 
-from .horarios import dias_disponiveis
+from .horarios import ABERTURA, FECHAMENTO, dias_disponiveis
 from .models import Barbeiro, Servico
 
 DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -81,3 +81,58 @@ class ConfirmacaoForm(forms.Form):
         if len(numeros) not in (10, 11):
             raise forms.ValidationError('Digite o número com DDD, ex.: (11) 91234-5678.')
         return numeros
+
+
+class BalcaoForm(ConfirmacaoForm):
+    """Agendamento feito pelo dono no painel (cliente que ligou ou chegou sem marcar).
+
+    Igual ao do cliente, mas o WhatsApp é opcional.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['cliente_nome'].label = 'Nome do cliente'
+        self.fields['cliente_whatsapp'].required = False
+        self.fields['cliente_whatsapp'].label = 'WhatsApp (opcional)'
+
+    def clean_cliente_whatsapp(self):
+        if not self.cleaned_data['cliente_whatsapp'].strip():
+            return ''   # sem número: tudo bem no balcão
+        return super().clean_cliente_whatsapp()
+
+
+class PausaForm(forms.Form):
+    """Pausa de um barbeiro (almoço, médico...), registrada pelo painel.
+
+    Vira um Bloqueio: os horários que cruzam a pausa somem para os clientes.
+    """
+
+    barbeiro = forms.ModelChoiceField(
+        queryset=Barbeiro.objects.filter(ativo=True).order_by('nome'),
+        empty_label='Escolha o barbeiro',
+    )
+    # type="date" e type="time": o navegador mostra o calendário e o relógio prontos
+    dia = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
+    inicio = forms.TimeField(label='Das', widget=forms.TimeInput(attrs={'type': 'time'}))
+    fim = forms.TimeField(label='Até', widget=forms.TimeInput(attrs={'type': 'time'}))
+    motivo = forms.CharField(
+        max_length=100, required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Almoço'}),
+    )
+
+    def clean(self):
+        """Confere o horário e junta dia + hora em datetimes (inicio_em e fim_em)."""
+        dados = super().clean()
+        dia, inicio, fim = dados.get('dia'), dados.get('inicio'), dados.get('fim')
+        if not (dia and inicio and fim):
+            return dados   # algum campo já tem erro próprio
+        if fim <= inicio:
+            raise forms.ValidationError('O fim da pausa precisa ser depois do início.')
+        if inicio < ABERTURA or fim > FECHAMENTO:
+            raise forms.ValidationError(
+                f'A pausa precisa ficar dentro do horário da casa '
+                f'({ABERTURA:%H:%M} às {FECHAMENTO:%H:%M}).'
+            )
+        dados['inicio_em'] = timezone.make_aware(datetime.combine(dia, inicio))
+        dados['fim_em'] = timezone.make_aware(datetime.combine(dia, fim))
+        return dados

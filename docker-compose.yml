@@ -1,0 +1,23 @@
+# Rodar o site no Docker, no seu computador:
+#   docker compose up --build
+# Depois abra http://localhost:8000
+# Criar o usuário do dono (em outro terminal, com o container ligado):
+#   docker compose exec web python manage.py createsuperuser
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    # Lê as variáveis do seu .env (a chave secreta, por exemplo)...
+    env_file: .env
+    # ...e força o modo produção aqui, para testar como vai ficar no ar.
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+    volumes:
+      # O banco fica no volume "dados": recriar o container não apaga os agendamentos
+      - dados:/app/dados
+
+volumes:
+  dados:

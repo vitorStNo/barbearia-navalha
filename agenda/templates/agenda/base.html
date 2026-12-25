@@ -5,6 +5,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titulo %}Barbearia Navalha{% endblock %}</title>
+    <meta name="description" content="{% block descricao %}Agende seu corte ou barba online na Barbearia Navalha: escolha o serviço, o barbeiro e o horário livre em poucos cliques.{% endblock %}">
+    <meta name="theme-color" content="#1d1a16">
+
+    {# Ícone da aba: SVG nos navegadores novos, ICO nos antigos, PNG na tela inicial do iPhone #}
+    <link rel="icon" href="{% static 'agenda/img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'agenda/img/favicon.ico' %}" sizes="48x48">
+    <link rel="apple-touch-icon" href="{% static 'agenda/img/apple-touch-icon.png' %}">
+
+    {# Open Graph: a "prévia" que aparece quando o link é colado no WhatsApp, LinkedIn etc. #}
+    {# Esses sites exigem endereço completo (https://...), por isso o build_absolute_uri. #}
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Barbearia Navalha">
+    <meta property="og:title" content="{% block og_titulo %}Barbearia Navalha · Agende seu horário online{% endblock %}">
+    <meta property="og:description" content="{% block og_descricao %}Corte, barba e sobrancelha com hora marcada. Projeto de portfólio feito com Django.{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'agenda/img/previa-link.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Barbearia Navalha: agende seu horário online">
+    <meta name="twitter:card" content="summary_large_image">
 
     {# Marca que o JavaScript está ligado: só então as animações escondem os elementos antes de aparecer #}
     <script>document.documentElement.classList.add('js');</script>
@@ -88,7 +109,7 @@
             <p class="creditos">
                 Ilustrações antigas:
                 navalha do livro <em>Essay on barbers' razors</em> (1895) e tesoura de James H. Worman, domínio público.
-                Fotos da galeria: Wikimedia Commons, com o autor e a licença de cada uma na foto ampliada.
+                Fotos: imagens de exemplo do Wikimedia Commons, em domínio público (CC0); não mostram uma barbearia real.
             </p>
         </div>
     </footer>

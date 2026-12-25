@@ -1,0 +1,21 @@
+# O que NÃO entra na imagem do Docker.
+
+# Segredos: as variáveis chegam pelo docker-compose (env_file), nunca dentro da imagem
+.env
+
+# Ambiente virtual do Windows (a imagem instala os próprios pacotes, para Linux)
+.venv/
+
+# Banco local: o do Docker mora no volume "dados"
+db.sqlite3
+
+# Gerados na hora
+__pycache__/
+*.pyc
+.pytest_cache/
+staticfiles/
+
+# Git e editor
+.git/
+.gitignore
+.vscode/

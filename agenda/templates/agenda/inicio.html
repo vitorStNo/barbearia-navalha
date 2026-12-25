@@ -2,13 +2,16 @@
 {% load static %}
 
 {% block topo %}
-    {# Abertura (tela de carregamento): só na primeira visita da sessão e só para quem #}
-    {# não pediu "menos movimento". Este script roda antes do resto da página aparecer: #}
+    {# Abertura (tela de carregamento): na primeira visita da sessão e sempre que a página #}
+    {# for recarregada (F5), e só para quem não pediu "menos movimento". Quem volta por um #}
+    {# link do site entra direto. Este script roda antes do resto da página aparecer: #}
     {# ele marca o <html> com .abrindo, e só aí o CSS mostra a abertura. #}
     {# A abertura inteira é animação de CSS e some sozinha, mesmo se outro script falhar. #}
     <script>
         try {
-            if (!sessionStorage.getItem('abertura') &&
+            const navegacao = performance.getEntriesByType('navigation')[0];
+            const recarregou = navegacao && navegacao.type === 'reload';
+            if ((recarregou || !sessionStorage.getItem('abertura')) &&
                 !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 document.documentElement.classList.add('abrindo');
                 sessionStorage.setItem('abertura', 'vista');
@@ -80,6 +83,7 @@
                             </button>
                         {% endfor %}
                         <span class="galeria-dica" aria-hidden="true">&#x2922; Ampliar</span>
+                        <span class="selo-exemplo">Imagem de exemplo</span>
                     </div>
                 </div>
 
@@ -101,20 +105,20 @@
     <div class="faixa" aria-hidden="true">
         <div class="faixa-trilho">
             {% for vez in "12" %}
-                <span>Corte</span><span>Barba</span><span>Navalha</span><span>Toalha quente</span>
+                <span>Corte</span><span>Barba</span><span>Navalha</span><span>Pezinho</span>
                 <span>Sobrancelha</span><span>Degradê</span><span>Desde 2026</span>
             {% endfor %}
         </div>
     </div>
 
-    {# Mergulho: a seção é bem alta (260% da tela), mas o conteúdo fica "grudado" #}
-    {# (sticky) enquanto ela passa. data-rolagem="fixo": --p vai de 0 a 1 durante #}
-    {# esse trecho. A foto em arco cresce até a tela toda e as palavras abrem caminho. #}
+    {# Mergulho: uma tela de altura. Quando aparece na tela, a porta abre sozinha #}
+    {# (cinema.js troca a classe, o CSS anima --abertura de 0 a 1 em uns 3 segundos). #}
+    {# A foto em arco cresce até a tela toda e as palavras abrem caminho. #}
     {# As camadas da "porta": sombra, aro de tinta, borda de papel e a foto. Todas usam #}
     {# o mesmo recorte em arco (variáveis --t, --s, --b e --raio no CSS), só que um #}
     {# pouco maiores (--e): é assim que nasce a moldura, já que o clip-path corta bordas. #}
     {% with foto=fotos.3 %}
-        <section class="mergulho" data-rolagem="fixo" aria-label="Bem-vindo à Barbearia Navalha">
+        <section class="mergulho" data-porta aria-label="Bem-vindo à Barbearia Navalha">
             <div class="mergulho-tela">
                 <p class="mergulho-palavra mergulho-esquerda" aria-hidden="true">A cadeira</p>
                 <p class="mergulho-palavra mergulho-direita italico" aria-hidden="true">é sua.</p>
@@ -161,8 +165,8 @@
                     <span class="icone-navalha"></span>
                 </div>
 
-                <p class="mergulho-dica italico" aria-hidden="true">Role para entrar <span>&darr;</span></p>
                 <div class="mergulho-legenda">
+                    <span class="selo-exemplo">Imagem de exemplo</span><br>
                     <span class="italico">Barbearia Navalha · Est. 2026</span>
                     <p class="titulo">Bem-vindo.</p>
                     <small class="credito">
@@ -210,9 +214,9 @@
                 e o barbeiro que já sabe como você gosta. A diferença é que agora dá para marcar pelo celular.
             </p>
             <ul class="lista-ornamento">
-                <li class="revelar">Toalha quente na barba</li>
+                <li class="revelar">Cabelo lavado antes do corte</li>
                 <li class="revelar" style="--atraso: 1">Lâmina nova para cada cliente</li>
-                <li class="revelar" style="--atraso: 2">Café passado na hora</li>
+                <li class="revelar" style="--atraso: 2">Horário marcado, sem fila</li>
             </ul>
         </div>
     </section>
@@ -234,13 +238,13 @@
             <ol class="ritual-etapas" data-rolagem="meio">
                 <li class="ritual-etapa" data-numero="I">
                     <span class="ritual-tempo">5 minutos</span>
-                    <h3>Café e conversa</h3>
-                    <p>Café passado na hora enquanto você conta como quer o corte. Foto no celular também vale.</p>
+                    <h3>Conversa</h3>
+                    <p>Você senta na cadeira e conta como quer o corte, sem pressa. Foto no celular também vale.</p>
                 </li>
                 <li class="ritual-etapa" data-numero="II">
                     <span class="ritual-tempo">5 minutos</span>
-                    <h3>Toalha quente</h3>
-                    <p>O vapor abre os poros e amacia os fios. É o que faz a navalha deslizar sem irritar a pele.</p>
+                    <h3>Lavagem</h3>
+                    <p>Cabelo lavado com água morna e uma massagem rápida no couro cabeludo. Fio limpo é corte mais certinho.</p>
                 </li>
                 <li class="ritual-etapa" data-numero="III">
                     <span class="ritual-tempo">20 minutos</span>
@@ -302,6 +306,7 @@
                     <figure class="vitrine-quadro">
                         <div class="vitrine-foto">
                             <img src="{% static 'agenda/img/galeria/'|add:foto.arquivo %}" alt="{{ foto.legenda }}" loading="lazy">
+                            <span class="selo-exemplo">Imagem de exemplo</span>
                         </div>
                         <figcaption>
                             <span class="vitrine-numero">{{ forloop.counter|stringformat:"02d" }}</span>
@@ -410,13 +415,13 @@
             </div>
             <div class="depoimento-vaga">
                 <figure class="depoimento revelar" style="--giro: 1.5deg; --atraso: 1" data-paralaxe="0.12">
-                    <blockquote>A toalha quente antes da navalha vale a visita. Saí com a barba mais bem feita que a do meu avô.</blockquote>
+                    <blockquote>A barba na navalha vale a visita. Saí com ela mais bem feita que a do meu avô.</blockquote>
                     <figcaption>Diego A.<span>vem a cada quinze dias</span></figcaption>
                 </figure>
             </div>
             <div class="depoimento-vaga">
                 <figure class="depoimento revelar" style="--giro: -1deg; --atraso: 2" data-paralaxe="0.07">
-                    <blockquote>Café passado na hora e um barbeiro que lembra como eu gosto do corte. Coisa rara hoje em dia.</blockquote>
+                    <blockquote>Um barbeiro que lembra como eu gosto do corte, sem eu precisar explicar de novo. Coisa rara hoje em dia.</blockquote>
                     <figcaption>Thiago S.<span>corte + barba</span></figcaption>
                 </figure>
             </div>
@@ -460,7 +465,7 @@
     <section class="chamada sangria" data-rolagem>
         <div class="chamada-letreiro" aria-hidden="true">
             <span class="chamada-linha" style="--direcao: -1">Corte ✦ Barba ✦ Navalha ✦ Corte ✦ Barba ✦ Navalha</span>
-            <span class="chamada-linha" style="--direcao: 1">Toalha quente ✦ Degradê ✦ Café ✦ Toalha quente ✦ Degradê</span>
+            <span class="chamada-linha" style="--direcao: 1">Pezinho ✦ Degradê ✦ Sobrancelha ✦ Pezinho ✦ Degradê</span>
         </div>
         <div class="container">
             <h2>Sua cadeira está esperando</h2>
@@ -477,6 +482,7 @@
             <figure>
                 <div class="modal-foto">
                     <img src="" alt="" data-modal-img>
+                    <span class="selo-exemplo">Imagem de exemplo</span>
                     <button type="button" class="modal-seta anterior" data-anterior aria-label="Foto anterior">&larr;</button>
                     <button type="button" class="modal-seta proxima" data-proxima aria-label="Próxima foto">&rarr;</button>
                 </div>

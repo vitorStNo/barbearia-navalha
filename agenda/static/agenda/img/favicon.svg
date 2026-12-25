@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícone da aba: "N" mostarda sobre a tinta, com aro, como o selo do site.
+       As versões PNG/ICO (apple-touch-icon.png, favicon.ico) têm o mesmo desenho. -->
+  <rect width="64" height="64" rx="12" fill="#1d1a16"/>
+  <rect x="5" y="5" width="54" height="54" rx="8" fill="none" stroke="#f2b544" stroke-width="2.5"/>
+  <polygon points="18,48 18,16 26,16 38,34 38,16 46,16 46,48 38,48 26,30 26,48" fill="#f2b544"/>
+</svg>

@@ -1,0 +1,47 @@
+{% extends 'agenda/base.html' %}
+{% load static %}
+
+{# Agendamento de balcão: o dono marca para quem ligou ou chegou sem marcar. #}
+{# As mesmas duas etapas da tela do cliente (agendar.html). #}
+
+{% block titulo %}Agendamento de balcão | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <div class="titulo-pagina">
+        <span class="italico">Painel do dono</span>
+        <h2>Agendamento de balcão</h2>
+        <p class="suave">Para o cliente que ligou ou chegou sem marcar. Só aparecem horários livres.</p>
+    </div>
+
+    <section class="cartao">
+        <h3><span class="italico suave">I.</span> Serviço, barbeiro e dia</h3>
+        <form method="get" action="{% url 'agenda:novo_agendamento' %}" class="form-escolha">
+            {{ escolha.as_div }}
+            <div><button type="submit">Ver horários</button></div>
+        </form>
+    </section>
+
+    {% if confirmacao %}
+        <section class="cartao">
+            <h3><span class="italico suave">II.</span> Horário e cliente</h3>
+            <p class="italico suave">
+                {{ escolha.cleaned_data.servico }} com {{ escolha.cleaned_data.barbeiro }},
+                {{ escolha.cleaned_data.dia|date:"l, d/m" }}
+            </p>
+
+            {% if confirmacao.horario.field.choices %}
+                <form method="post">
+                    {% csrf_token %}
+                    {{ confirmacao.as_div }}
+                    <button type="submit">Marcar horário</button>
+                </form>
+            {% else %}
+                <p>Nenhum horário livre nesse dia para esse barbeiro.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <p><a href="{% url 'agenda:painel' %}">&larr; Voltar para o painel</a></p>
+{% endblock %}
+
+{% block whatsapp_flutuante %}{% endblock %}

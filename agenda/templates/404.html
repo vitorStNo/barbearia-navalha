@@ -1,0 +1,20 @@
+{% extends 'agenda/base.html' %}
+{% load static %}
+
+{# Página "não encontrada". O Django usa este template sozinho, pelo nome, #}
+{# quando DEBUG está desligado (no ar e nos testes). #}
+
+{% block titulo %}Página não encontrada | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <section class="cartao comprovante erro-pagina">
+        <img class="icone" src="{% static 'agenda/img/navalha.webp' %}" alt="">
+        <span class="italico suave">Erro 404</span>
+        <h2>Essa cadeira não existe</h2>
+        <p>A página que você procurou foi cortada, mudou de lugar ou nunca existiu.</p>
+        <div class="acoes">
+            <a class="botao" href="{% url 'agenda:agendar' %}">Agendar um horário</a>
+            <a class="botao botao-contorno" href="{% url 'agenda:inicio' %}">Voltar para o início</a>
+        </div>
+    </section>
+{% endblock %}

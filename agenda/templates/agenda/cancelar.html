@@ -1,0 +1,67 @@
+{% extends 'agenda/base.html' %}
+{% load static %}
+
+{# O cliente cancela pelo link secreto que recebeu na confirmação (sem login). #}
+
+{% block titulo %}Cancelar agendamento | Barbearia Navalha{% endblock %}
+
+{% block conteudo %}
+    <section class="cartao comprovante">
+        <img class="icone" src="{% static 'agenda/img/navalha.webp' %}" alt="">
+
+        {% if agendamento.cancelado %}
+            <span class="italico suave">Tudo certo, {{ agendamento.cliente_nome }}</span>
+            <h2>Horário cancelado</h2>
+        {% elif agendamento.concluido %}
+            <span class="italico suave">Esse atendimento já aconteceu</span>
+            <h2>Até a próxima!</h2>
+        {% else %}
+            <span class="italico suave">Olá, {{ agendamento.cliente_nome }}</span>
+            <h2>Cancelar horário?</h2>
+        {% endif %}
+
+        <dl class="detalhes">
+            <div>
+                <dt>Serviço</dt>
+                <dd>{{ agendamento.servico }}</dd>
+            </div>
+            <div>
+                <dt>Barbeiro</dt>
+                <dd>{{ agendamento.barbeiro }}</dd>
+            </div>
+            <div>
+                <dt>Dia</dt>
+                <dd>{{ agendamento.data_hora|date:"l, d/m" }}</dd>
+            </div>
+            <div>
+                <dt>Horário</dt>
+                <dd>{{ agendamento.data_hora|time:"H:i" }} às {{ agendamento.fim|time:"H:i" }}</dd>
+            </div>
+        </dl>
+
+        {% if pode_cancelar %}
+            {# POST com csrf_token: cancelar muda dados, então nunca é por um simples link (GET) #}
+            <form method="post">
+                {% csrf_token %}
+                <div class="acoes">
+                    <button type="submit" class="botao-perigo">Sim, cancelar meu horário</button>
+                    <a class="botao botao-contorno" href="{% url 'agenda:inicio' %}">Não, manter</a>
+                </div>
+            </form>
+            <p class="suave">Quer só trocar o horário? Cancele aqui e marque outro.</p>
+        {% elif agendamento.cancelado %}
+            <div class="acoes">
+                <a class="botao" href="{% url 'agenda:agendar' %}">Marcar outro horário</a>
+            </div>
+        {% elif not agendamento.concluido %}
+            {# Ainda não aconteceu, mas falta menos de 1h (ou já passou da hora) #}
+            <p>
+                Pelo site dá para cancelar até {{ horas_cancelar }}h antes do horário.
+                Agora, só falando com a gente:
+            </p>
+            <div class="acoes">
+                <a class="botao" href="{{ link_remarcar }}" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

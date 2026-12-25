@@ -1,5 +1,5 @@
 // Efeitos "de cinema" da página inicial: abertura, títulos letra por letra,
-// cursor próprio e botões magnéticos.
+// cursor próprio, botões magnéticos e a porta "A cadeira é sua".
 //
 // Como no rolagem.js: quem pediu "menos movimento" no sistema não recebe nada
 // disso, e a página funciona igual sem este arquivo.
@@ -154,4 +154,23 @@ if (!reduzir && temMouse) {
             botao.style.translate = '';
         });
     });
+}
+
+
+// ---------- 5. A porta "A cadeira é sua" ----------
+// A porta começa fechada e, quando pelo menos 40% da seção aparece na tela
+// (na primeira rolada), abre sozinha. Quem anima é o CSS (--abertura);
+// aqui só trocamos a classe. Abre uma vez só: depois disso, fica aberta.
+// Sem este script (ou com "menos movimento"), a foto já aparece aberta.
+const mergulho = document.querySelector('[data-porta]');
+
+if (mergulho && !reduzir && 'IntersectionObserver' in window) {
+    mergulho.classList.add('porta-fechada');
+    const observadorPorta = new IntersectionObserver((entradas) => {
+        if (entradas[0].isIntersecting) {
+            mergulho.classList.replace('porta-fechada', 'porta-aberta');
+            observadorPorta.disconnect();
+        }
+    }, { threshold: 0.4 });
+    observadorPorta.observe(mergulho);
 }
